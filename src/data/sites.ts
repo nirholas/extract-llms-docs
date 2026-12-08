@@ -258,4 +258,15 @@ export const KNOWN_SITES: SiteEntry[] = [
     verified: true,
     lastChecked: '2026-01-17',
   },
+  {
+    id: 'deedarc',
+    name: 'DeedArc',
+    url: 'https://deedarc.com',
+    llmsTxtUrl: 'https://deedarc.com',
+    category: 'other',
+    description: 'UK property bridging finance software with a public quote calculator and product guides',
+    llmsTxtType: 'standard',
+    verified: true,
+    lastChecked: '2026-12-08',
+  },
 ]
