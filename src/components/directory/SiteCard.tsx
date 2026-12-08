@@ -120,7 +120,7 @@ function StatusIndicator({ verification, isChecking }: { verification?: Verifica
 
 export default function SiteCard({ site, index, verification: initialVerification, onVerify }: SiteCardProps) {
   const [verification, setVerification] = useState<VerificationResult | null>(initialVerification || null)
-  const [isChecking, setIsChecking] = useState(false)
+  const [isChecking, setIsChecking] = useState(!initialVerification)
   const [showDetails, setShowDetails] = useState(false)
 
   const CategoryIcon = CATEGORY_ICONS[site.category]
@@ -130,28 +130,40 @@ export default function SiteCard({ site, index, verification: initialVerificatio
   const extractBaseUrl = site.llmsTxtUrl || site.url
   const extractUrl = `/extract?url=${encodeURIComponent(extractBaseUrl)}`
 
-  // Verify on mount if not already verified
-  useEffect(() => {
-    if (!verification && !isChecking) {
-      handleVerify()
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleVerify = async () => {
-    setIsChecking(true)
+  const requestVerification = async (): Promise<VerificationResult | null> => {
     try {
       const response = await fetch(`/api/sites/verify?id=${site.id}`)
-      if (response.ok) {
-        const result = await response.json()
-        setVerification(result)
-      }
+      if (!response.ok) return null
+      return await response.json()
     } catch (error) {
       console.error('Verification failed:', error)
-    } finally {
-      setIsChecking(false)
+      return null
     }
-    onVerify?.(site.id)
   }
+
+  const handleVerify = () => {
+    setIsChecking(true)
+    return requestVerification().then(result => {
+      if (result) setVerification(result)
+      setIsChecking(false)
+      onVerify?.(site.id)
+    })
+  }
+
+  // Verify on mount if not already verified
+  useEffect(() => {
+    if (initialVerification) return
+    let cancelled = false
+    requestVerification().then(result => {
+      if (cancelled) return
+      if (result) setVerification(result)
+      setIsChecking(false)
+      onVerify?.(site.id)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const llmsInfo = verification?.llmsFullTxt || verification?.llmsTxt
   const hasInstallMd = verification?.installMd?.exists || site.hasInstallMd

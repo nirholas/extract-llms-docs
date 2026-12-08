@@ -178,7 +178,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
           </button>
         </div>
         <p className="mt-2 text-xs text-neutral-500">
-          Enter any documentation page URL - we'll extract installation instructions
+          Enter any documentation page URL - we&apos;ll extract installation instructions
         </p>
       </div>
       

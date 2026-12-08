@@ -79,28 +79,42 @@ export default function HealthDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'online' | 'offline' | 'error' | 'slow'>('all')
 
-  const fetchHealth = async (refresh = false) => {
+  const requestHealth = async (refresh: boolean): Promise<HealthReport> => {
+    const params = new URLSearchParams()
+    if (refresh) params.set('refresh', 'true')
+
+    const response = await fetch(`/api/sites/health?${params}`)
+    if (!response.ok) throw new Error('Failed to fetch health report')
+
+    return response.json()
+  }
+
+  const errorMessage = (err: unknown) => (err instanceof Error ? err.message : 'Unknown error')
+
+  const fetchHealth = (refresh = false) => {
     setIsLoading(true)
     setError(null)
-
-    try {
-      const params = new URLSearchParams()
-      if (refresh) params.set('refresh', 'true')
-
-      const response = await fetch(`/api/sites/health?${params}`)
-      if (!response.ok) throw new Error('Failed to fetch health report')
-
-      const data: HealthReport = await response.json()
-      setReport(data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error')
-    } finally {
-      setIsLoading(false)
-    }
+    return requestHealth(refresh)
+      .then(setReport)
+      .catch(err => setError(errorMessage(err)))
+      .finally(() => setIsLoading(false))
   }
 
   useEffect(() => {
-    fetchHealth()
+    let cancelled = false
+    requestHealth(false)
+      .then(data => {
+        if (!cancelled) setReport(data)
+      })
+      .catch(err => {
+        if (!cancelled) setError(errorMessage(err))
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const filteredResults = report?.results.filter(r => {

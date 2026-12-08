@@ -39,32 +39,46 @@ export default function DirectoryPage() {
     checking: KNOWN_SITES.length,
     total: KNOWN_SITES.length,
   })
-  const [isLoadingHealth, setIsLoadingHealth] = useState(false)
+  const [isLoadingHealth, setIsLoadingHealth] = useState(true)
 
-  // Fetch health summary on mount
-  useEffect(() => {
-    fetchHealthSummary()
-  }, [])
-
-  const fetchHealthSummary = async () => {
-    setIsLoadingHealth(true)
+  const requestHealthSummary = async (): Promise<HealthSummary | null> => {
     try {
       const response = await fetch('/api/sites/health')
-      if (response.ok) {
-        const data = await response.json()
-        setHealthSummary({
-          online: data.online,
-          offline: data.offline + data.errors,
-          checking: 0,
-          total: data.totalSites,
-        })
+      if (!response.ok) return null
+      const data = await response.json()
+      return {
+        online: data.online,
+        offline: data.offline + data.errors,
+        checking: 0,
+        total: data.totalSites,
       }
     } catch (error) {
       console.error('Failed to fetch health summary:', error)
-    } finally {
-      setIsLoadingHealth(false)
+      return null
     }
   }
+
+  const fetchHealthSummary = () => {
+    setIsLoadingHealth(true)
+    return requestHealthSummary()
+      .then(summary => {
+        if (summary) setHealthSummary(summary)
+      })
+      .finally(() => setIsLoadingHealth(false))
+  }
+
+  // Fetch health summary on mount
+  useEffect(() => {
+    let cancelled = false
+    requestHealthSummary().then(summary => {
+      if (cancelled) return
+      if (summary) setHealthSummary(summary)
+      setIsLoadingHealth(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Calculate category counts
   const categoryCounts = useMemo(() => {

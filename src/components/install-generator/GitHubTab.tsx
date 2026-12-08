@@ -333,7 +333,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
             Enter a GitHub repository URL to analyze and generate install.md
           </p>
           <p className="text-xs mt-2 text-neutral-600">
-            We'll extract README, package.json, workflows, and releases
+            We&apos;ll extract README, package.json, workflows, and releases
           </p>
         </div>
       )}

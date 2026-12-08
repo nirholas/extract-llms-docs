@@ -32,7 +32,7 @@ export function useSiteVerification(
   const { autoVerify = false, cacheTtl = 5 * 60 * 1000, pollingInterval = 0 } = options
 
   const [state, setState] = useState<VerificationState>({
-    status: 'idle',
+    status: autoVerify && site ? 'loading' : 'idle',
     result: null,
     error: null,
     lastChecked: null,
@@ -41,8 +41,9 @@ export function useSiteVerification(
   const pollingRef = useRef<NodeJS.Timeout | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  const verify = useCallback(async (noCache = false) => {
-    if (!site) return
+  /** Resolves the next state without touching React state, so effects can call it safely. */
+  const resolveVerification = useCallback(async (noCache: boolean): Promise<VerificationState | null> => {
+    if (!site) return null
 
     const cacheKey = site.llmsTxtUrl || site.url
 
@@ -50,13 +51,12 @@ export function useSiteVerification(
     if (!noCache) {
       const cached = clientCache.get(cacheKey)
       if (cached && Date.now() - cached.timestamp < cacheTtl) {
-        setState({
+        return {
           status: 'success',
           result: cached.result,
           error: null,
           lastChecked: new Date(cached.timestamp),
-        })
-        return cached.result
+        }
       }
     }
 
@@ -66,8 +66,6 @@ export function useSiteVerification(
     }
 
     abortControllerRef.current = new AbortController()
-
-    setState(prev => ({ ...prev, status: 'loading' }))
 
     try {
       const params = new URLSearchParams({ id: site.id })
@@ -86,40 +84,53 @@ export function useSiteVerification(
       // Update client cache
       clientCache.set(cacheKey, { result, timestamp: Date.now() })
 
-      setState({
+      return {
         status: 'success',
         result,
         error: null,
         lastChecked: new Date(),
-      })
-
-      return result
+      }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
-        return
+        return null
       }
 
-      setState({
+      return {
         status: 'error',
         result: null,
         error: error instanceof Error ? error.message : 'Verification failed',
         lastChecked: new Date(),
-      })
+      }
     }
   }, [site, cacheTtl])
 
+  const verify = useCallback(async (noCache = false) => {
+    if (!site) return
+
+    setState(prev => (prev.status === 'loading' ? prev : { ...prev, status: 'loading' }))
+
+    const next = await resolveVerification(noCache)
+    if (next) setState(next)
+    return next?.result ?? undefined
+  }, [site, resolveVerification])
+
   // Auto-verify on mount
   useEffect(() => {
+    let cancelled = false
+
     if (autoVerify && site) {
-      verify()
+      resolveVerification(false).then(next => {
+        if (next && !cancelled) setState(next)
+      })
     }
 
     return () => {
+      cancelled = true
       if (abortControllerRef.current) {
         abortControllerRef.current.abort()
       }
     }
-  }, [autoVerify, site?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoVerify, site, resolveVerification])
 
   // Polling
   useEffect(() => {
@@ -134,7 +145,7 @@ export function useSiteVerification(
         }
       }
     }
-  }, [pollingInterval, site?.id, verify])
+  }, [pollingInterval, site, verify])
 
   return {
     ...state,
@@ -153,11 +164,49 @@ export function useBatchVerification(
   sites: SiteEntry[],
   options: UseVerificationOptions = {}
 ) {
-  const { autoVerify = false, cacheTtl = 5 * 60 * 1000 } = options
+  const { autoVerify = false } = options
+
+  const autoStarts = autoVerify && sites.length > 0
 
   const [results, setResults] = useState<Map<string, VerificationResult>>(new Map())
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [progress, setProgress] = useState({ completed: 0, total: 0 })
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(autoStarts ? 'loading' : 'idle')
+  const [progress, setProgress] = useState({ completed: 0, total: autoStarts ? sites.length : 0 })
+
+  const requestBatch = useCallback(async (noCache: boolean) => {
+    const siteIds = sites.map(s => s.id)
+
+    const response = await fetch('/api/sites/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ siteIds, noCache }),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Batch verification failed: ${response.status}`)
+    }
+
+    const data = await response.json()
+    const newResults = new Map<string, VerificationResult>()
+
+    for (const [key, result] of Object.entries(data.results)) {
+      newResults.set(key, result as VerificationResult)
+
+      // Update client cache
+      const site = sites.find(s => s.id === key)
+      if (site) {
+        const cacheKey = site.llmsTxtUrl || site.url
+        clientCache.set(cacheKey, { result: result as VerificationResult, timestamp: Date.now() })
+      }
+    }
+
+    return newResults
+  }, [sites])
+
+  const applyResults = useCallback((newResults: Map<string, VerificationResult>) => {
+    setResults(newResults)
+    setProgress({ completed: sites.length, total: sites.length })
+    setStatus('success')
+  }, [sites])
 
   const verify = useCallback(async (noCache = false) => {
     if (sites.length === 0) return
@@ -166,47 +215,30 @@ export function useBatchVerification(
     setProgress({ completed: 0, total: sites.length })
 
     try {
-      const siteIds = sites.map(s => s.id)
-
-      const response = await fetch('/api/sites/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ siteIds, noCache }),
-      })
-
-      if (!response.ok) {
-        throw new Error(`Batch verification failed: ${response.status}`)
-      }
-
-      const data = await response.json()
-      const newResults = new Map<string, VerificationResult>()
-
-      for (const [key, result] of Object.entries(data.results)) {
-        newResults.set(key, result as VerificationResult)
-        
-        // Update client cache
-        const site = sites.find(s => s.id === key)
-        if (site) {
-          const cacheKey = site.llmsTxtUrl || site.url
-          clientCache.set(cacheKey, { result: result as VerificationResult, timestamp: Date.now() })
-        }
-      }
-
-      setResults(newResults)
-      setProgress({ completed: sites.length, total: sites.length })
-      setStatus('success')
-
+      const newResults = await requestBatch(noCache)
+      applyResults(newResults)
       return newResults
     } catch (error) {
       setStatus('error')
       throw error
     }
-  }, [sites])
+  }, [sites, requestBatch, applyResults])
 
   // Auto-verify on mount
   useEffect(() => {
-    if (autoVerify && sites.length > 0) {
-      verify()
+    if (!autoStarts) return
+    let cancelled = false
+
+    requestBatch(false)
+      .then(newResults => {
+        if (!cancelled) applyResults(newResults)
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error')
+      })
+
+    return () => {
+      cancelled = true
     }
   }, [autoVerify]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -252,32 +284,49 @@ export function useHealthReport(options: { autoFetch?: boolean; refreshInterval?
     }>
   } | null>(null)
 
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(autoFetch ? 'loading' : 'idle')
+
+  const requestReport = useCallback(async (refresh: boolean) => {
+    const params = new URLSearchParams()
+    if (refresh) params.set('refresh', 'true')
+
+    const response = await fetch(`/api/sites/health?${params}`)
+    if (!response.ok) throw new Error('Failed to fetch health report')
+
+    return response.json()
+  }, [])
 
   const fetchReport = useCallback(async (refresh = false) => {
     setStatus('loading')
 
     try {
-      const params = new URLSearchParams()
-      if (refresh) params.set('refresh', 'true')
-
-      const response = await fetch(`/api/sites/health?${params}`)
-      if (!response.ok) throw new Error('Failed to fetch health report')
-
-      const data = await response.json()
+      const data = await requestReport(refresh)
       setReport(data)
       setStatus('success')
       return data
     } catch {
       setStatus('error')
     }
-  }, [])
+  }, [requestReport])
 
   useEffect(() => {
-    if (autoFetch) {
-      fetchReport()
+    if (!autoFetch) return
+    let cancelled = false
+
+    requestReport(false)
+      .then(data => {
+        if (cancelled) return
+        setReport(data)
+        setStatus('success')
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error')
+      })
+
+    return () => {
+      cancelled = true
     }
-  }, [autoFetch, fetchReport])
+  }, [autoFetch, requestReport])
 
   useEffect(() => {
     if (refreshInterval > 0) {

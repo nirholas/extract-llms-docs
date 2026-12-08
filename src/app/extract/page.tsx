@@ -29,7 +29,7 @@ function ExtractPageContent() {
   const router = useRouter();
   const url = searchParams.get('url');
   
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(url ? 'loading' : 'idle');
   const [result, setResult] = useState<SplitResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedDoc, setSelectedDoc] = useState<SplitDocument | null>(null);
@@ -38,35 +38,39 @@ function ExtractPageContent() {
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    if (url && status === 'idle') {
-      fetchDocs(url);
-    }
-  }, [url, status]);
+    if (!url) return;
+    let cancelled = false;
 
-  const fetchDocs = async (targetUrl: string) => {
-    setStatus('loading');
-    setError(null);
-    
-    try {
-      const apiUrl = '/api/split?url=' + encodeURIComponent(targetUrl);
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to extract documentation');
+    const fetchDocs = async (targetUrl: string) => {
+      try {
+        const apiUrl = '/api/split?url=' + encodeURIComponent(targetUrl);
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to extract documentation');
+        }
+        if (cancelled) return;
+
+        setResult(data);
+        setError(null);
+        setStatus('success');
+
+        if (data.documents?.length > 0) {
+          setSelectedDoc(data.documents[0]);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : 'Extraction failed');
+        setStatus('error');
       }
-      
-      setResult(data);
-      setStatus('success');
-      
-      if (data.documents?.length > 0) {
-        setSelectedDoc(data.documents[0]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Extraction failed');
-      setStatus('error');
-    }
-  };
+    };
+
+    fetchDocs(url);
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
 
   const downloadFile = (doc: SplitDocument) => {
     const blob = new Blob([doc.content], { type: 'text/markdown' });
