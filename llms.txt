@@ -1,9 +1,29 @@
-# extract-llms-docs
+# llm.energy (extract-llms-docs)
 
-> Extract documentation for AI agents from any site with llms.txt support. Features MCP server, REST API, batch processing, and multiple export formats.
+> A Next.js web app, REST API and MCP server that fetch llms.txt and install.md files from documentation sites and turn them into agent-ready markdown, JSON, YAML or ZIP bundles.
 
-## Links
+The repository publishes a web UI (extract, batch, directory of llms.txt sites, llms.txt and install.md generators), a REST API under `/api`, and an MCP server in `mcp-server/`. Run it locally with `pnpm install && pnpm dev` (port 3001).
 
-- Repository: https://github.com/nirholas/extract-llms-docs
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/extract-llms-docs/main/llms-full.txt
+## Start here
+
+- [README](https://github.com/nirholas/extract-llms-docs/blob/main/README.md): features, installation, API reference and MCP setup
+- [Runnable example](https://github.com/nirholas/extract-llms-docs/blob/main/examples/README.md): extract a real site's docs with a short dependency-free Node script
+- [Hosted app](https://llm.energy): use it without installing anything
+
+## Docs
+
+- [Full documentation](https://docs.llm.energy/): guides and API reference
+- [API reference](https://github.com/nirholas/extract-llms-docs/blob/main/docs-site/docs/api-reference.md): endpoints, parameters and responses
+- [llms.txt standard](https://github.com/nirholas/extract-llms-docs/blob/main/docs-site/docs/llms-txt-standard.md): what llms.txt is
+- [install.md standard](https://github.com/nirholas/extract-llms-docs/blob/main/docs-site/docs/install-md-standard.md): LLM-executable installation instructions
+- [Self-hosting](https://github.com/nirholas/extract-llms-docs/blob/main/docs-site/docs/self-hosting.md): run your own instance
+
+## MCP server
+
+- [MCP server README](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/README.md): tools and client configuration
+
+## Optional
+
+- [Full text for LLMs](https://raw.githubusercontent.com/nirholas/extract-llms-docs/main/llms-full.txt): single-file summary of the project
+- [Changelog](https://github.com/nirholas/extract-llms-docs/blob/main/CHANGELOG.md)
+- [Contributing](https://github.com/nirholas/extract-llms-docs/blob/main/CONTRIBUTING.md)

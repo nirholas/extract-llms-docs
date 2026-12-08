@@ -51,9 +51,7 @@ curl -X POST https://llm.energy/api/extract \
 ## Example 5
 
 ```bash
-curl -X POST https://llm.energy/api/validate \
-  -H "Content-Type: application/json" \
-  -d '{"url": "docs.example.com"}'
+curl "https://llm.energy/api/validate?url=docs.stripe.com"
 ```
 
 ## Example 6
@@ -67,8 +65,8 @@ curl -X POST https://llm.energy/api/batch \
 ## Example 7
 
 ```bash
-# Formats: markdown, json, yaml, zip
-curl "https://llm.energy/api/download?url=docs.anthropic.com&format=zip"
+# Formats: markdown (default), json, yaml
+curl "https://llm.energy/api/download?url=docs.stripe.com&format=json" -o stripe-docs.json
 ```
 
 ## Example 8

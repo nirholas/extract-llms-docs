@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TypeScript-5.0-blue?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/License-Proprietary-lightgrey" alt="Proprietary License" />
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs Welcome" />
 </p>
@@ -125,6 +125,18 @@ pnpm dev
 
 🌐 The application runs on **http://localhost:3001**
 
+### Quickstart: extract docs from a real site
+
+With the dev server running (or against the hosted API, which is the default), run the example script. It checks that the site publishes `llms.txt`, extracts it, and writes the agent guide, the full document and one markdown file per section:
+
+```bash
+node examples/extract-docs.mjs docs.stripe.com --base http://localhost:3001 --out ./stripe-docs
+# Found standard llms.txt at https://docs.stripe.com/llms.txt
+# Wrote 30 files (49567 tokens) to ./stripe-docs
+```
+
+See [examples/README.md](examples/README.md) for the full walkthrough.
+
 ### MCP Server
 
 <details>
@@ -174,12 +186,11 @@ Response includes parsed sections, metadata, and download URLs.
 </details>
 
 <details>
-<summary><strong>POST /api/validate</strong> - Check if URL has llms.txt support</summary>
+<summary><strong>GET /api/validate</strong> - Check if URL has llms.txt support</summary>
 
 ```bash
-curl -X POST https://llm.energy/api/validate \
-  -H "Content-Type: application/json" \
-  -d '{"url": "docs.example.com"}'
+curl "https://llm.energy/api/validate?url=docs.stripe.com"
+# {"exists":true,"type":"standard","size":0,"url":"https://docs.stripe.com/llms.txt"}
 ```
 
 </details>
@@ -199,9 +210,11 @@ curl -X POST https://llm.energy/api/batch \
 <summary><strong>GET /api/download</strong> - Download in various formats</summary>
 
 ```bash
-# Formats: markdown, json, yaml, zip
-curl "https://llm.energy/api/download?url=docs.anthropic.com&format=zip"
+# Formats: markdown (default), json, yaml. Other values return HTTP 400.
+curl "https://llm.energy/api/download?url=docs.stripe.com&format=json" -o stripe-docs.json
 ```
+
+ZIP bundles of the split markdown files are built by the web app at `/extract`. From a script, call `/api/extract` and write the files yourself, as [examples/extract-docs.mjs](examples/extract-docs.mjs) does.
 
 </details>
 
@@ -310,8 +323,8 @@ extract-llms-docs/
 ## 🛠️ Technology Stack
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/TypeScript-5.0-blue?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind-CSS-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Framer-Motion-purple?logo=framer" alt="Framer Motion" />
   <img src="https://img.shields.io/badge/MCP-SDK-green" alt="MCP SDK" />
@@ -356,7 +369,7 @@ Redeploy commands, DNS layout and rollback: [docs/deploy-cloudflare.md](docs/dep
 pnpm dev          # 🚀 Start development server
 pnpm build        # 📦 Production build
 pnpm start        # ▶️  Start production server
-pnpm test         # 🧪 Run tests (163 tests)
+pnpm test         # 🧪 Run tests (175 tests)
 pnpm test:coverage # 📊 Tests with coverage report
 pnpm typecheck    # ✅ TypeScript validation
 pnpm lint         # 🔍 ESLint check

@@ -5,6 +5,22 @@ All notable changes to llm.energy will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `examples/extract-docs.mjs`: runnable script that validates a site, extracts its llms.txt and writes the markdown files to disk
+- ESLint flat config (`eslint.config.mjs`) for Next.js 16
+
+### Changed
+- `pnpm lint` runs `eslint .` because `next lint` was removed in Next.js 16
+- pnpm overrides moved from `package.json` to `pnpm-workspace.yaml`, where current pnpm reads them
+- `/api/download` returns HTTP 400 for unsupported formats instead of serving markdown labelled as that format
+
+### Fixed
+- Batch progress elapsed time kept counting only when an item changed status; it now ticks every second
+- Data-fetching effects no longer set state after unmount
+- README and docs showed `POST /api/validate` and `format=zip`, which the API does not implement
+
 ## [1.1.0] - 2026-01-16
 
 ### Added

@@ -115,6 +115,24 @@ Input: { "url": "docs.anthropic.com" }
 Output: AGENT-GUIDE.md with instructions for AI assistants
 ```
 
+### verify_llms_txt
+
+Check whether a site publishes llms.txt and get file information (status, size, location).
+
+```
+Input: { "url": "docs.stripe.com" }
+Output: Verification status with the llms.txt URL and file details
+```
+
+### discover_documentation_urls
+
+Find documentation URLs for a domain (docs.*, api.*, developers.* patterns and common paths).
+
+```
+Input: { "domain": "anthropic.com" }
+Output: List of discovered documentation URLs
+```
+
 ## Available Prompts
 
 ### extract_and_summarize

@@ -1,18 +1,43 @@
-# extract-llms-docs
+# llm.energy (extract-llms-docs)
 
-> Extract documentation for AI agents from any site with llms.txt support. Features MCP server, REST API, batch processing, and multiple export formats.
+> A Next.js web app, REST API and MCP server that fetch llms.txt and install.md files from documentation sites and turn them into agent-ready markdown, JSON, YAML or ZIP bundles.
 
 ## Overview
 
-extract-llms-docs is an open-source project by nirholas. Extract documentation for AI agents from any site with llms.txt support. Features MCP server, REST API, batch processing, and multiple export formats.
+llm.energy takes a documentation site, finds its `llms.txt`, `llms-full.txt` or `install.md`, splits the content into one markdown file per section, and adds an `AGENT-GUIDE.md` written for AI assistants. It ships as a web UI, a REST API and an MCP server.
+
+## Run it locally
+
+```bash
+git clone https://github.com/nirholas/extract-llms-docs.git
+cd extract-llms-docs
+pnpm install
+pnpm dev   # http://localhost:3001
+```
+
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test:run`, `pnpm build`.
+
+## REST API
+
+- `GET /api/validate?url=<site>`: does the site publish llms.txt? Returns `{exists, type, size, url}`.
+- `POST /api/extract` with `{"url": "<site>"}`: returns the split documents, the full document, the agent guide and token stats.
+- `POST /api/batch` with `{"urls": [...]}`: extract several sites in one request.
+- `GET /api/download?url=<site>&format=markdown|json|yaml`: download the raw file in one format. Other formats return HTTP 400.
+- `POST /api/generate-install`: generate an install.md from a GitHub repository or a documentation URL.
+
+## Example
+
+`node examples/extract-docs.mjs docs.stripe.com --base http://localhost:3001 --out ./stripe-docs` validates the site, extracts it and writes the markdown files to disk. See `examples/README.md`.
+
+## MCP server
+
+`mcp-server/` is a stdio MCP server (not published to npm; build it from source with `npm install && npm run build`). Tools: `extract_documentation`, `fetch_llms_txt`, `get_document_section`, `list_extracted_documents`, `get_full_documentation`, `get_agent_guide`, `verify_llms_txt`, `discover_documentation_urls`.
 
 ## Repository
 
 - URL: https://github.com/nirholas/extract-llms-docs
 - Language: TypeScript
-- License: MIT
+- License: proprietary, all rights reserved (see LICENSE)
 - Author: nirholas
-
-## Contributing
-
-Contributions are welcome. See CONTRIBUTING.md for guidelines.
+- Hosted app: https://llm.energy
+- Documentation: https://docs.llm.energy
