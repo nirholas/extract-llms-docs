@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Loader2, CheckCircle2, XCircle, Clock } from 'lucide-react'
 
@@ -21,7 +22,16 @@ export default function BatchProgress({ items, currentIndex, startTime }: BatchP
   const errorCount = items.filter(i => i.status === 'error').length
   const progress = items.length > 0 ? (completedCount / items.length) * 100 : 0
   
-  const elapsedTime = startTime ? Math.round((Date.now() - startTime) / 1000) : 0
+  const [now, setNow] = useState(startTime ?? 0)
+
+  useEffect(() => {
+    if (!startTime) return
+    const tick = () => setNow(Date.now())
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [startTime])
+
+  const elapsedTime = startTime ? Math.max(0, Math.round((now - startTime) / 1000)) : 0
 
   return (
     <div className="space-y-6">
