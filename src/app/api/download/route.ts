@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getExtensionForFormat, getMimeTypeForFormat } from '@/lib/exporters'
 import type { ExportFormat } from '@/types'
 
+const SUPPORTED_FORMATS: readonly ExportFormat[] = ['markdown', 'json', 'yaml']
+
+function unsupportedFormatResponse(format: string) {
+  return NextResponse.json(
+    {
+      error: `Unsupported format "${format}". Supported formats: ${SUPPORTED_FORMATS.join(', ')}. ZIP bundles are built by the web app at /extract.`,
+    },
+    { status: 400 }
+  )
+}
+
 /**
  * Helper to format content based on export format
  */
@@ -63,8 +74,13 @@ function formatContent(
 export async function GET(request: NextRequest) {
   const url = request.nextUrl.searchParams.get('url')
   const filename = request.nextUrl.searchParams.get('filename')
-  const format = (request.nextUrl.searchParams.get('format') || 'markdown') as ExportFormat
-  
+  const requestedFormat = request.nextUrl.searchParams.get('format') || 'markdown'
+
+  if (!SUPPORTED_FORMATS.includes(requestedFormat as ExportFormat)) {
+    return unsupportedFormatResponse(requestedFormat)
+  }
+  const format = requestedFormat as ExportFormat
+
   if (!url) {
     return NextResponse.json(
       { error: 'URL is required as query parameter. Usage: /api/download?url=example.com' },
@@ -173,6 +189,10 @@ export async function POST(request: NextRequest) {
         { error: 'URL is required' },
         { status: 400 }
       )
+    }
+
+    if (!SUPPORTED_FORMATS.includes(format)) {
+      return unsupportedFormatResponse(String(format))
     }
 
     // Normalize URL
