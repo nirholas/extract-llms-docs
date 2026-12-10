@@ -8,15 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Site discoverability: canonical links, Open Graph and Twitter cards, JSON-LD (`WebSite`, `SoftwareApplication`, `SoftwareSourceCode`), `robots.txt` that allows search and AI crawlers, `sitemap.xml`, a generated `/og.png` share image, `/llms-full.txt` and `/.well-known/security.txt`
+- README FAQ and quick start; `AGENTS.md` build, test and lint commands
+- `mcp-server/package.json`: `mcpName`, `homepage`, `bugs` and `repository.directory`; `server.json` lists the hosted streamable-http endpoint and uses the schema's icon array
 - `examples/extract-docs.mjs`: runnable script that validates a site, extracts its llms.txt and writes the markdown files to disk
 - ESLint flat config (`eslint.config.mjs`) for Next.js 16
 
 ### Changed
+- README, `docs-site` API reference and MCP tool reference rewritten against the code: real 8 tools and 3 prompts, 30 requests per minute rate limit, real response shapes
+- License wording on the site, README, `llms.txt` and `mcp-server/README.md` now says proprietary, matching `LICENSE`
 - `pnpm lint` runs `eslint .` because `next lint` was removed in Next.js 16
 - pnpm overrides moved from `package.json` to `pnpm-workspace.yaml`, where current pnpm reads them
 - `/api/download` returns HTTP 400 for unsupported formats instead of serving markdown labelled as that format
 
 ### Fixed
+- Header, footer and hero GitHub links pointed at an unrelated repository; they now point at this one
+- Removed instructions for an `npm install llms-forge` library and an `npx @nirholas/extract-llms-docs` CLI that do not exist
 - Batch progress elapsed time kept counting only when an item changed status; it now ticks every second
 - Data-fetching effects no longer set state after unmount
 - README and docs showed `POST /api/validate` and `format=zip`, which the API does not implement
