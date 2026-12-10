@@ -76,16 +76,18 @@ footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut
     <a class="btn" href="#start">Get started</a>
     <a class="btn ghost" href="https://github.com/nirholas/extract-llms-docs">View source</a>
   </div>
-  <div class="install"><code>npm install llms-forge</code><button class="copy" type="button">Copy</button></div>
+  <div class="install"><code>git clone https://github.com/nirholas/extract-llms-docs.git</code><button class="copy" type="button">Copy</button></div>
 </section>
 
 <section id="features"><h2 class="sec">What it does</h2><p class="sub">Capabilities documented in this repository.</p><div class="grid"><div class="card"><h3>Overview</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div><div class="card"><h3>Key Features</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div><div class="card"><h3>Use Cases</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div><div class="card"><h3>How It Works</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div><div class="card"><h3>Quick Example</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div><div class="card"><h3>Documentation</h3><p>See the <a href="https://github.com/nirholas/extract-llms-docs#readme">full documentation</a> for details.</p></div></div></section>
 
 <section id="start">
   <h2 class="sec">Get started</h2>
-  <p class="sub">Install it, then run your first command.</p>
-  <pre><code>npm install llms-forge</code></pre>
-  <table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td><code>next dev -p 3001</code></td></tr><tr><td><code>npm run build</code></td><td><code>next build</code></td></tr><tr><td><code>npm run start</code></td><td><code>next start -p 3001</code></td></tr><tr><td><code>npm run lint</code></td><td><code>next lint</code></td></tr><tr><td><code>npm run test</code></td><td><code>vitest</code></td></tr><tr><td><code>npm run typecheck</code></td><td><code>tsc --noEmit</code></td></tr></tbody></table>
+  <p class="sub">Clone it, install dependencies, then run your first command.</p>
+  <pre><code>git clone https://github.com/nirholas/extract-llms-docs.git
+cd extract-llms-docs
+pnpm install</code></pre>
+  <table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td><code>next dev -p 3001</code></td></tr><tr><td><code>npm run build</code></td><td><code>next build</code></td></tr><tr><td><code>npm run start</code></td><td><code>next start -p ${PORT:-3001}</code></td></tr><tr><td><code>npm run lint</code></td><td><code>eslint .</code></td></tr><tr><td><code>npm run test</code></td><td><code>vitest</code></td></tr><tr><td><code>npm run typecheck</code></td><td><code>tsc --noEmit</code></td></tr></tbody></table>
   <p><a href="./getting-started.md">Read the full getting started guide</a></p>
 </section>
 

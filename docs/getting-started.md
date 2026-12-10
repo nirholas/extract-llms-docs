@@ -4,18 +4,16 @@ llm.energy - Extract documentation for AI agents from any site with llms.txt sup
 
 ## Install
 
-```bash
-npm install llms-forge
-```
-
-## Verify the install
-
-Clone the repository and run its checks to confirm everything works on your machine:
+llm.energy is an application, not a library, so there is nothing to `npm install` into your own project. Use the hosted app at https://llm.energy, or run your own copy (Node.js 20.9 or later):
 
 ```bash
 git clone https://github.com/nirholas/extract-llms-docs.git
 cd extract-llms-docs
+pnpm install
+pnpm dev   # http://localhost:3001
 ```
+
+## Available commands
 
 Available commands:
 
@@ -23,8 +21,8 @@ Available commands:
 |---|---|
 | `npm run dev` | `next dev -p 3001` |
 | `npm run build` | `next build` |
-| `npm run start` | `next start -p 3001` |
-| `npm run lint` | `next lint` |
+| `npm run start` | `next start -p ${PORT:-3001}` |
+| `npm run lint` | `eslint .` |
 | `npm run test` | `vitest` |
 | `npm run typecheck` | `tsc --noEmit` |
 
