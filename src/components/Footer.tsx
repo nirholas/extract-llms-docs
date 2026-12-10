@@ -41,7 +41,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-3">
               <a 
-                href="https://github.com/nirholas/lyra-tool-discovery" 
+                href="https://github.com/nirholas/extract-llms-docs" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-lg bg-white/5 border border-neutral-800 flex items-center justify-center hover:border-neutral-600 hover:bg-white/10 transition-colors"
@@ -110,7 +110,7 @@ export default function Footer() {
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="text-sm text-neutral-500">
-            © {new Date().getFullYear()} llm.energy — Created by{' '}
+            © {new Date().getFullYear()} llm.energy. Created by{' '}
             <a 
               href="https://x.com/nichxbt" 
               target="_blank" 
@@ -121,9 +121,9 @@ export default function Footer() {
             </a>
           </div>
           <div className="text-sm text-neutral-500">
-            Open source on{' '}
+            Source on{' '}
             <a 
-              href="https://github.com/nirholas/lyra-tool-discovery" 
+              href="https://github.com/nirholas/extract-llms-docs" 
               target="_blank" 
               rel="noopener noreferrer"
               className="text-white hover:underline"

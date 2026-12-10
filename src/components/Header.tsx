@@ -85,7 +85,7 @@ export default function Header() {
           {/* Right side - Desktop */}
           <div className="hidden md:flex items-center gap-3">
             <a 
-              href="https://github.com/nirholas/lyra-tool-discovery"
+              href="https://github.com/nirholas/extract-llms-docs"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-neutral-400 hover:text-white bg-transparent border border-neutral-700 rounded-lg hover:border-neutral-600 hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
@@ -159,7 +159,7 @@ export default function Header() {
                   ))}
                   <li className="pt-3 border-t border-neutral-800 mt-3">
                     <a
-                      href="https://github.com/nirholas/lyra-tool-discovery"
+                      href="https://github.com/nirholas/extract-llms-docs"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setMobileMenuOpen(false)}

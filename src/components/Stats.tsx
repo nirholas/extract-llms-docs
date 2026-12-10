@@ -119,7 +119,7 @@ export default function Stats() {
             )}
           </>
         ) : (
-          /* Placeholder highlights when no stats available */
+          /* Static highlights shown when no live stats are available */
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <StatItem
               icon={Globe}
@@ -135,8 +135,8 @@ export default function Stats() {
             />
             <StatItem
               icon={TrendingUp}
-              value="Open"
-              label="Open Source"
+              value="Public"
+              label="Source on GitHub"
               index={2}
             />
             <StatItem

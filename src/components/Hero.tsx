@@ -34,7 +34,7 @@ export default function Hero() {
       >
         <Github className="w-4 h-4 text-white/60" />
         <span className="text-sm font-medium text-neutral-400">
-          Free & <span className="text-white font-semibold">Open Source</span>
+          Free to use, <span className="text-white font-semibold">source on GitHub</span>
         </span>
       </motion.div>
 
@@ -126,7 +126,7 @@ export default function Hero() {
           How It Works
         </Link>
         <a
-          href="https://github.com/nirholas/lyra-tool-discovery"
+          href="https://github.com/nirholas/extract-llms-docs"
           target="_blank"
           rel="noopener noreferrer"
           className="px-6 py-3 bg-transparent border border-neutral-700 rounded-xl font-semibold text-white hover:border-neutral-500 hover:bg-white/5 transition-all flex items-center gap-2"
