@@ -115,7 +115,7 @@ llm.energy supports two complementary standards for LLM-friendly documentation:
 
     [Installation](mcp-server/installation.md) · [Available Tools](mcp-server/tools.md)
 
--   :material-github:{ .lg .middle } **Open Source**
+-   :material-github:{ .lg .middle } **Source Code**
 
     ---
 

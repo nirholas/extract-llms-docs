@@ -127,8 +127,10 @@ You: "What MCP tools do you have for documentation?"
 Claude: "I have access to llm-energy with these tools:
         - extract_documentation: Extract docs from a URL
         - fetch_llms_txt: Get raw llms.txt content
-        - get_document: Retrieve a cached document
-        - list_documents: List all cached docs"
+        - get_document_section: Read one section of an extracted site
+        - list_extracted_documents: List the sections of an extracted site
+        - get_full_documentation, get_agent_guide, verify_llms_txt
+          and discover_documentation_urls"
 
 You: "Extract docs from docs.anthropic.com"
 

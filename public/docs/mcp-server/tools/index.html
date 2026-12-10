@@ -837,6 +837,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fetch_llms_txt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetch_llms_txt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_document_section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_document_section
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list_extracted_documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_extracted_documents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_full_documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_full_documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_agent_guide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_agent_guide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#verify_llms_txt" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -859,32 +914,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fetch_llms_txt" class="md-nav__link">
+  <a href="#prompts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        fetch_llms_txt
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get_document" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_document
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#list_documents" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        list_documents
+        Prompts
       
     </span>
   </a>
@@ -999,6 +1032,61 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fetch_llms_txt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetch_llms_txt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_document_section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_document_section
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list_extracted_documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_extracted_documents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_full_documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_full_documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get_agent_guide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_agent_guide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#verify_llms_txt" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1021,32 +1109,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fetch_llms_txt" class="md-nav__link">
+  <a href="#prompts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        fetch_llms_txt
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#get_document" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_document
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#list_documents" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        list_documents
+        Prompts
       
     </span>
   </a>
@@ -1074,14 +1140,11 @@
 
 
 <h1 id="tools-reference">Tools Reference<a class="headerlink" href="#tools-reference" title="Permanent link">&para;</a></h1>
-<p>Available MCP tools for llm.energy.</p>
-<div class="admonition success">
-<p class="admonition-title">New Tools</p>
-<p>Two new verification tools added: <code>verify_llms_txt</code> and <code>discover_documentation_urls</code></p>
-</div>
+<p>Available MCP tools for llm.energy. The stdio server in <code>mcp-server/</code> exposes eight tools, three prompts and resources for cached extractions.</p>
+<p>The <code>get_*</code> and <code>list_*</code> tools read results that <code>extract_documentation</code> cached in memory during the same server session, so call <code>extract_documentation</code> first.</p>
 <hr />
 <h2 id="extract_documentation">extract_documentation<a class="headerlink" href="#extract_documentation" title="Permanent link">&para;</a></h2>
-<p>Extract and parse documentation from a website with llms.txt support.</p>
+<p>Extract and parse documentation from a website that has llms.txt or llms-full.txt.</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -1097,104 +1160,19 @@
 <td><code>url</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>Documentation site URL</td>
+<td>Documentation site URL, for example <code>docs.anthropic.com</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Example</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"docs.anthropic.com"</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">}</span>
-</span></code></pre></div>
 <p><strong>Output</strong></p>
 <ul>
 <li>Extraction summary</li>
 <li>List of parsed documents with token counts</li>
 <li>Statistics (processing time, document count, total tokens)</li>
 </ul>
-<div class="admonition info">
-<p class="admonition-title">Caching</p>
-<p>After extraction, documentation is cached for quick access via other tools.</p>
-</div>
-<hr />
-<h2 id="verify_llms_txt">verify_llms_txt<a class="headerlink" href="#verify_llms_txt" title="Permanent link">&para;</a></h2>
-<p>Verify if a URL has llms.txt and retrieve file information.</p>
-<p><strong>Parameters</strong></p>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Type</th>
-<th>Required</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>url</code></td>
-<td>string</td>
-<td>Yes</td>
-<td>Website URL to verify</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"docs.stripe.com"</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">}</span>
-</span></code></pre></div>
-<p><strong>Output</strong></p>
-<ul>
-<li>Verification status (online/offline/error)</li>
-<li>File size and last modified date</li>
-<li>Content type and server information</li>
-<li>llms.txt URL location</li>
-</ul>
-<div class="admonition tip">
-<p class="admonition-title">Real-time Verification</p>
-<p>This tool performs live HTTP checks - perfect for validating sites before extraction.</p>
-</div>
-<hr />
-<h2 id="discover_documentation_urls">discover_documentation_urls<a class="headerlink" href="#discover_documentation_urls" title="Permanent link">&para;</a></h2>
-<p>Intelligently discover documentation URLs for a domain.</p>
-<p><strong>Parameters</strong></p>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Type</th>
-<th>Required</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>domain</code></td>
-<td>string</td>
-<td>Yes</td>
-<td>Base domain to scan</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"domain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"anthropic.com"</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">}</span>
-</span></code></pre></div>
-<p><strong>Output</strong></p>
-<ul>
-<li>Discovered documentation URLs</li>
-<li>Subdomain patterns (docs.<em>, api.</em>, developers.*)</li>
-<li>Confidence scores for each URL</li>
-<li>Platform detection (GitBook, ReadMe, etc.)</li>
-</ul>
-<div class="admonition note">
-<p class="admonition-title">Smart Discovery</p>
-<p>Checks 50+ common documentation patterns, subdomains, and platform-specific locations.</p>
-</div>
 <hr />
 <h2 id="fetch_llms_txt">fetch_llms_txt<a class="headerlink" href="#fetch_llms_txt" title="Permanent link">&para;</a></h2>
-<p>Fetch raw llms.txt content without parsing.</p>
+<p>Fetch the raw llms.txt or llms-full.txt content without parsing.</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -1212,23 +1190,11 @@
 <td>Yes</td>
 <td>Documentation site URL</td>
 </tr>
-<tr>
-<td><code>full</code></td>
-<td>boolean</td>
-<td>No</td>
-<td>Fetch llms-full.txt instead (default: true)</td>
-</tr>
 </tbody>
 </table>
-<p><strong>Example</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"modelcontextprotocol.io"</span><span class="p">,</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"full"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">}</span>
-</span></code></pre></div>
 <hr />
-<h2 id="get_document">get_document<a class="headerlink" href="#get_document" title="Permanent link">&para;</a></h2>
-<p>Retrieve a specific document from the cache.</p>
+<h2 id="get_document_section">get_document_section<a class="headerlink" href="#get_document_section" title="Permanent link">&para;</a></h2>
+<p>Get one document section from a previously extracted site.</p>
 <p><strong>Parameters</strong></p>
 <table>
 <thead>
@@ -1241,28 +1207,158 @@
 </thead>
 <tbody>
 <tr>
-<td><code>name</code></td>
+<td><code>url</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>Document filename</td>
+<td>The URL that was previously extracted</td>
+</tr>
+<tr>
+<td><code>filename</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Section filename, for example <code>getting-started.md</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Example</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"getting-started.md"</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">}</span>
-</span></code></pre></div>
 <hr />
-<h2 id="list_documents">list_documents<a class="headerlink" href="#list_documents" title="Permanent link">&para;</a></h2>
-<p>List all cached documents.</p>
-<p><strong>Output</strong></p>
-<p>Array of document names with metadata:</p>
-<ul>
-<li>Filename</li>
-<li>Token count</li>
-<li>Section title</li>
-</ul>
+<h2 id="list_extracted_documents">list_extracted_documents<a class="headerlink" href="#list_extracted_documents" title="Permanent link">&para;</a></h2>
+<p>List all document sections from a previously extracted URL.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The URL that was previously extracted</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="get_full_documentation">get_full_documentation<a class="headerlink" href="#get_full_documentation" title="Permanent link">&para;</a></h2>
+<p>Get the consolidated documentation (<code>llms-full.md</code>) from a previously extracted URL.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The URL that was previously extracted</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="get_agent_guide">get_agent_guide<a class="headerlink" href="#get_agent_guide" title="Permanent link">&para;</a></h2>
+<p>Get the generated <code>AGENT-GUIDE.md</code> from a previously extracted URL.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>The URL that was previously extracted</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="verify_llms_txt">verify_llms_txt<a class="headerlink" href="#verify_llms_txt" title="Permanent link">&para;</a></h2>
+<p>Check whether a website has a valid llms.txt or llms-full.txt, and where it lives.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Website URL to verify, for example <code>docs.stripe.com</code></td>
+</tr>
+</tbody>
+</table>
+<p>This tool performs live HTTP checks, so it is a good first step before extraction.</p>
+<hr />
+<h2 id="discover_documentation_urls">discover_documentation_urls<a class="headerlink" href="#discover_documentation_urls" title="Permanent link">&para;</a></h2>
+<p>Discover possible llms.txt locations for a domain by checking the root domain, a docs subdomain and common paths.</p>
+<p><strong>Parameters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Base URL or domain to check</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="prompts">Prompts<a class="headerlink" href="#prompts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extract_and_summarize</code></td>
+<td><code>url</code></td>
+<td>Extract a site's docs and summarize them</td>
+</tr>
+<tr>
+<td><code>find_api_reference</code></td>
+<td><code>url</code>, optional <code>topic</code></td>
+<td>Locate the API reference for a topic</td>
+</tr>
+<tr>
+<td><code>getting_started_guide</code></td>
+<td><code>url</code></td>
+<td>Build a getting-started guide from the docs</td>
+</tr>
+</tbody>
+</table>
 
 
 

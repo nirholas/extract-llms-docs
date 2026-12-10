@@ -1,29 +1,20 @@
 # Tools Reference
 
-Available MCP tools for llm.energy.
+Available MCP tools for llm.energy. The stdio server in `mcp-server/` exposes eight tools, three prompts and resources for cached extractions.
 
-!!! success "New Tools"
-    Two new verification tools added: `verify_llms_txt` and `discover_documentation_urls`
+The `get_*` and `list_*` tools read results that `extract_documentation` cached in memory during the same server session, so call `extract_documentation` first.
 
 ---
 
 ## extract_documentation
 
-Extract and parse documentation from a website with llms.txt support.
+Extract and parse documentation from a website that has llms.txt or llms-full.txt.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | Documentation site URL |
-
-**Example**
-
-```json
-{
-  "url": "docs.anthropic.com"
-}
-```
+| `url` | string | Yes | Documentation site URL, for example `docs.anthropic.com` |
 
 **Output**
 
@@ -31,121 +22,99 @@ Extract and parse documentation from a website with llms.txt support.
 - List of parsed documents with token counts
 - Statistics (processing time, document count, total tokens)
 
-!!! info "Caching"
-    After extraction, documentation is cached for quick access via other tools.
-
----
-
-## verify_llms_txt
-
-Verify if a URL has llms.txt and retrieve file information.
-
-**Parameters**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | string | Yes | Website URL to verify |
-
-**Example**
-
-```json
-{
-  "url": "docs.stripe.com"
-}
-```
-
-**Output**
-
-- Verification status (online/offline/error)
-- File size and last modified date
-- Content type and server information
-- llms.txt URL location
-
-!!! tip "Real-time Verification"
-    This tool performs live HTTP checks - perfect for validating sites before extraction.
-
----
-
-## discover_documentation_urls
-
-Intelligently discover documentation URLs for a domain.
-
-**Parameters**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | string | Yes | Base domain to scan |
-
-**Example**
-
-```json
-{
-  "domain": "anthropic.com"
-}
-```
-
-**Output**
-
-- Discovered documentation URLs
-- Subdomain patterns (docs.*, api.*, developers.*)
-- Confidence scores for each URL
-- Platform detection (GitBook, ReadMe, etc.)
-
-!!! note "Smart Discovery"
-    Checks 50+ common documentation patterns, subdomains, and platform-specific locations.
-
 ---
 
 ## fetch_llms_txt
 
-Fetch raw llms.txt content without parsing.
+Fetch the raw llms.txt or llms-full.txt content without parsing.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | string | Yes | Documentation site URL |
-| `full` | boolean | No | Fetch llms-full.txt instead (default: true) |
-
-**Example**
-
-```json
-{
-  "url": "modelcontextprotocol.io",
-  "full": true
-}
-```
 
 ---
 
-## get_document
+## get_document_section
 
-Retrieve a specific document from the cache.
+Get one document section from a previously extracted site.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | string | Yes | Document filename |
-
-**Example**
-
-```json
-{
-  "name": "getting-started.md"
-}
-```
+| `url` | string | Yes | The URL that was previously extracted |
+| `filename` | string | Yes | Section filename, for example `getting-started.md` |
 
 ---
 
-## list_documents
+## list_extracted_documents
 
-List all cached documents.
+List all document sections from a previously extracted URL.
 
-**Output**
+**Parameters**
 
-Array of document names with metadata:
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | The URL that was previously extracted |
 
-- Filename
-- Token count
-- Section title
+---
+
+## get_full_documentation
+
+Get the consolidated documentation (`llms-full.md`) from a previously extracted URL.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | The URL that was previously extracted |
+
+---
+
+## get_agent_guide
+
+Get the generated `AGENT-GUIDE.md` from a previously extracted URL.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | The URL that was previously extracted |
+
+---
+
+## verify_llms_txt
+
+Check whether a website has a valid llms.txt or llms-full.txt, and where it lives.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Website URL to verify, for example `docs.stripe.com` |
+
+This tool performs live HTTP checks, so it is a good first step before extraction.
+
+---
+
+## discover_documentation_urls
+
+Discover possible llms.txt locations for a domain by checking the root domain, a docs subdomain and common paths.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Base URL or domain to check |
+
+---
+
+## Prompts
+
+| Prompt | Arguments | Purpose |
+|--------|-----------|---------|
+| `extract_and_summarize` | `url` | Extract a site's docs and summarize them |
+| `find_api_reference` | `url`, optional `topic` | Locate the API reference for a topic |
+| `getting_started_guide` | `url` | Build a getting-started guide from the docs |

@@ -37,60 +37,34 @@ llm.energy fetches documentation from websites that support the llms.txt standar
 
 ## MCP Tools
 
-### extract_documentation
+The stdio server in mcp-server/ exposes eight tools. The get_* and list_* tools read results cached by extract_documentation in the same session.
 
-Extract and parse documentation from a website with llms.txt support.
+- extract_documentation (url): extract and parse a site's llms.txt into sections, a full document and an agent guide
+- fetch_llms_txt (url): raw llms.txt or llms-full.txt content
+- get_document_section (url, filename): one section of an extracted site
+- list_extracted_documents (url): sections of an extracted site
+- get_full_documentation (url): the consolidated llms-full.md
+- get_agent_guide (url): the generated AGENT-GUIDE.md
+- verify_llms_txt (url): does the site publish a valid llms.txt
+- discover_documentation_urls (url): probe common locations for llms.txt
 
-Parameters:
-- url (string, required): Documentation site URL
-
-### fetch_llms_txt
-
-Fetch raw llms.txt content without parsing.
-
-Parameters:
-- url (string, required): Documentation site URL
-- full (boolean, optional): Fetch llms-full.txt instead (default: true)
-
-### get_document
-
-Retrieve a specific document from the cache.
-
-Parameters:
-- name (string, required): Document filename
-
-### list_documents
-
-List all cached documents.
+Prompts: extract_and_summarize, find_api_reference, getting_started_guide.
 
 ## API Reference
 
-Base URL: https://llm.energy/api
+Base URL: https://llm.energy/api. Rate limits are per IP: 30 requests per minute on /extract, /validate and /batch.
 
-### POST /extract
-
-Extract documentation from a URL.
-
-Request:
-```json
-{
-  "url": "docs.anthropic.com"
-}
-```
-
-### GET /fetch
-
-Fetch raw llms.txt content.
-
-Parameters:
-- url: Documentation site URL
-- full: Fetch llms-full.txt (default: true)
+- POST /extract with {"url": "docs.anthropic.com"}: documents, fullDocument, agentGuide and stats
+- GET /validate?url=docs.stripe.com: {exists, type, size, url}
+- GET /discover?url=docs.stripe.com: scan common locations for llms.txt
+- POST /batch with {"urls": [...]}: up to 50 URLs per request
+- GET /download?url=docs.stripe.com&format=markdown|json|yaml: raw file in one format
 
 ## Self Hosting
 
 ```bash
-git clone https://github.com/nirholas/lyra-tool-discovery.git
-cd lyra-tool-discovery/llms-forge
+git clone https://github.com/nirholas/extract-llms-docs.git
+cd extract-llms-docs
 pnpm install
 pnpm dev
 ```
@@ -98,11 +72,7 @@ pnpm dev
 ## Links
 
 - Website: https://llm.energy
-- GitHub: https://github.com/nirholas/lyra-tool-discovery
+- GitHub: https://github.com/nirholas/extract-llms-docs
 - Documentation: https://docs.llm.energy
 - llms.txt Standard: https://llmstxt.org
 - Author: https://x.com/nichxbt
-
-## License
-
-MIT
