@@ -1,11 +1,7 @@
-# llm.energy  
- 
-<p align="center"> 
-  <img src="public/docs/assets/images/banner.png" alt="llm.energy - Extract Documentation for AI Agents" width="600" />
-</p>
+# llm.energy
 
 <p align="center">
-  <strong>Extract llms.txt documentation and install.md instructions from any website for AI agents, LLMs, and automation workflows.</strong>
+  <strong>llm.energy (extract-llms-docs) is a web app, REST API and MCP server that extracts llms.txt and install.md documentation from any website into agent-ready markdown, JSON, YAML or ZIP files for AI agents and LLMs.</strong>
 </p>
 <p align="center">
   <a href="https://llm.energy">llm.energy</a>
@@ -23,6 +19,20 @@
   <img src="https://img.shields.io/badge/License-Proprietary-lightgrey" alt="Proprietary License" />
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs Welcome" />
 </p>
+
+## Quick start
+
+Use the hosted app at [llm.energy](https://llm.energy), or call the API directly. No account and no API key are needed for extraction:
+
+```bash
+# Does the site publish llms.txt?
+curl "https://llm.energy/api/validate?url=docs.stripe.com"
+
+# Extract it into sections, a full document and an agent guide
+curl -X POST https://llm.energy/api/extract \
+  -H "Content-Type: application/json" \
+  -d '{"url": "docs.stripe.com"}'
+```
 
 ## 📖 Overview
 
@@ -45,7 +55,7 @@ llm.energy is a web application and MCP server that fetches, parses, and organiz
 | 📦 **Multiple Formats** | Export as Markdown, JSON, YAML, or ZIP archive |
 | 🔌 **MCP Server** | Integrate with Claude Desktop, Cursor, and more |
 | ⚡ **Batch Processing** | Process multiple URLs simultaneously |
-| 📚 **Site Directory** | Browse 19+ curated llms.txt-enabled websites |
+| 📚 **Site Directory** | Browse 19 curated llms.txt-enabled websites |
 | ✏️ **llms.txt Generator** | Create your own llms.txt files with a guided wizard |
 | 🚀 **install.md Generator** | AI-powered: generate from GitHub repos, docs URLs, or manually |
 
@@ -82,7 +92,7 @@ Generate LLM-executable installation instructions from any source:
 
 1. **GitHub Mode**: Analyzes README, package.json/pyproject.toml/Cargo.toml, GitHub Actions, and releases
 2. **URL Mode**: Scrapes documentation pages, detects platforms (Mintlify, Docusaurus, GitBook, etc.)
-3. **AI Synthesis**: Uses Claude to generate a properly formatted install.md
+3. **AI Synthesis**: Uses Claude to generate a properly formatted install.md. This step needs `ANTHROPIC_API_KEY` on the server; the hosted llm.energy instance does not have one configured (checked 2026-12-10), so for now run the app yourself with a key to use it.
 
 ### Quick Example
 
@@ -110,6 +120,8 @@ Full documentation is available at **[llm.energy/docs](https://docs.llm.energy/)
 Visit [llm.energy](https://llm.energy) to use the hosted version.
 
 ### Local Development
+
+Requires Node.js 20.9 or later (Next.js 16) and [pnpm](https://pnpm.io).
 
 ```bash
 # Clone the repository
@@ -181,7 +193,7 @@ curl -X POST https://llm.energy/api/extract \
   -d '{"url": "docs.anthropic.com"}'
 ```
 
-Response includes parsed sections, metadata, and download URLs.
+The response has `url`, `sourceUrl`, `rawContent`, `documents` (each with `filename`, `title`, `content` and `tokens`), `fullDocument`, `agentGuide` and `stats` (`totalTokens`, `documentCount`, `processingTime`). It is limited to 30 requests per minute per IP and cached for 5 minutes.
 
 </details>
 
@@ -248,12 +260,44 @@ The MCP server exposes the following tools for AI agents:
 
 | Tool | Description |
 |------|-------------|
-| `extract_docs` | Extract documentation from a URL with llms.txt support |
-| `validate_url` | Check if a URL has llms.txt available |
-| `verify_llms_txt` | Verify llms.txt exists and get file info |
-| `discover_documentation_urls` | Find documentation URLs for a domain |
-| `list_sites` | Get directory of known llms.txt-enabled sites |
-| `search_sites` | Search the site directory by category or keyword |
+| `extract_documentation` | Extract and parse a site's llms.txt into sections, a full document and an agent guide, and cache the result |
+| `fetch_llms_txt` | Fetch the raw llms.txt or llms-full.txt without parsing |
+| `get_document_section` | Get one section of a previously extracted site by filename |
+| `list_extracted_documents` | List the sections of a previously extracted site |
+| `get_full_documentation` | Get the consolidated `llms-full.md` of a previously extracted site |
+| `get_agent_guide` | Get the generated `AGENT-GUIDE.md` of a previously extracted site |
+| `verify_llms_txt` | Check whether a site has a valid llms.txt and get file info |
+| `discover_documentation_urls` | Probe the root domain, docs subdomain and common paths for llms.txt |
+
+The `get_*` and `list_*` tools read results cached in memory by `extract_documentation` in the same server session. The server also exposes the prompts `extract_and_summarize`, `find_api_reference` and `getting_started_guide`.
+
+---
+
+## FAQ
+
+**What is llm.energy?**
+A Next.js web app, REST API and MCP server. Given a documentation site, it finds `llms-full.txt`, `llms.txt` or `install.md`, splits it into one markdown file per section, adds an `AGENT-GUIDE.md` for AI assistants and counts tokens.
+
+**Is it free? Do I need an API key?**
+The hosted app and API at llm.energy are free to use with no account and no key for extraction, validation, batch and download. Requests are rate limited per IP (30 per minute on `/api/extract`, `/api/validate` and `/api/batch`). The install.md generator calls Claude and needs `ANTHROPIC_API_KEY` on the server, so it does not work on the hosted instance today.
+
+**Is it open source?**
+No. The code is public on GitHub, but the [LICENSE](LICENSE) is proprietary and all rights are reserved. Ask the owner for permission before reusing it.
+
+**How do I install the MCP server in Claude Desktop, Claude Code or Cursor?**
+It is not published to npm. Build `mcp-server/` from source (see [MCP Server](#mcp-server)), then point the client at `dist/index.js`. For Claude Code: `claude mcp add llm-energy -- node /absolute/path/to/extract-llms-docs/mcp-server/dist/index.js`. Or skip the build and use the hosted HTTP gateway under [Live HTTP Deployment](#-live-http-deployment).
+
+**What if a site has no llms.txt?**
+`/api/validate` and the MCP `verify_llms_txt` tool report `exists: false`, and `/api/discover` (MCP: `discover_documentation_urls`) probes common documentation hosts and paths. Nothing is generated for sites that publish no file; use the [llms.txt generator](https://llm.energy/generator) to write one.
+
+**Which export formats are supported?**
+Markdown, JSON and YAML from `GET /api/download` (other values return HTTP 400 in the current source), and a ZIP of the split files from the web app at `/extract`.
+
+**How many sites can I process at once?**
+`POST /api/batch` takes up to 50 URLs per request and processes 5 at a time.
+
+**Where is the full documentation?**
+At [docs.llm.energy](https://docs.llm.energy/), plus [llms.txt](https://llm.energy/llms.txt) and [llms-full.txt](https://llm.energy/llms-full.txt) for agents.
 
 ---
 
@@ -335,7 +379,7 @@ extract-llms-docs/
 
 ## ⚙️ Configuration
 
-All environment variables are optional — the app runs without them. Copy `.env.example` to
+All environment variables are optional. The app runs without them. Copy `.env.example` to
 `.env.local` and fill in only what you need:
 
 ```bash
@@ -344,7 +388,7 @@ cp .env.example .env.local
 
 | Variable | Used by | Default | Purpose |
 |----------|---------|---------|---------|
-| `ADMIN_KEY` | `/api/cache` | _unset_ | Value the `x-admin-key` header must match for cache management. Both `GET` and `POST` return `500` when it is unset. Production reads it from Secret Manager (`llm-energy-admin-key`). |
+| `ADMIN_KEY` | `/api/cache` | _unset_ | Value the `x-admin-key` header must match for cache management. `DELETE` and `POST` return `500` when it is unset (`GET` returns cache statistics without a key). Production reads it from Secret Manager (`llm-energy-admin-key`). |
 | `ANTHROPIC_API_KEY` | `/api/generate-install` | _unset_ | Enables Claude-backed generation of `install.md`. The endpoint returns a configuration error without it. |
 | `VERIFY_TIMEOUT_MS` | `/api/sites/verify` | `10000` | Per-site fetch timeout, in milliseconds. |
 | `VERIFY_CACHE_TTL_MS` | `/api/sites/verify` | `300000` | How long verification results are cached, in milliseconds. |
@@ -369,7 +413,7 @@ Redeploy commands, DNS layout and rollback: [docs/deploy-cloudflare.md](docs/dep
 pnpm dev          # 🚀 Start development server
 pnpm build        # 📦 Production build
 pnpm start        # ▶️  Start production server
-pnpm test         # 🧪 Run tests (175 tests)
+pnpm test         # 🧪 Run the Vitest suite in watch mode (pnpm test:run runs it once)
 pnpm test:coverage # 📊 Tests with coverage report
 pnpm typecheck    # ✅ TypeScript validation
 pnpm lint         # 🔍 ESLint check
@@ -390,7 +434,7 @@ pnpm lint         # 🔍 ESLint check
 
 ## 🌐 Sites with llms.txt Support
 
-Browse **19+ curated websites** with verified llms.txt support at [llm.energy/directory](https://llm.energy/directory)
+Browse **19 curated websites** with verified llms.txt support at [llm.energy/directory](https://llm.energy/directory)
 
 Featured sites include:
 - 🤖 Anthropic Documentation
@@ -418,7 +462,7 @@ Contributions are welcome! Please follow these steps:
 
 ## 📄 License
 
-Proprietary — Copyright 2026 nirholas, all rights reserved. See [LICENSE](LICENSE) for details.
+Proprietary: Copyright 2026 nirholas, all rights reserved. The source is public to read, but it is not open source software and no rights are granted without the owner's written permission. See [LICENSE](LICENSE) for details.
 
 ---
 
@@ -459,7 +503,7 @@ Built by nich - https://x.com/nichxbt
 
 ## 🌐 Live HTTP Deployment
 
-**Extract LLMs Docs** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport — no local installation required.
+**Extract LLMs Docs** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport, with no local installation required. This gateway is a separate, smaller tool set (5 tools) than the stdio server above (8 tools).
 
 **Endpoint:**
 ```
@@ -524,10 +568,10 @@ curl -X POST https://modelcontextprotocol.name/mcp/extract-llms-docs \
 
 ### Also Available On
 
-- **[SperaxOS](https://chat.sperax.io)** — Browse and install from the [MCP marketplace](https://chat.sperax.io/community/mcp)
-- **All 27 MCP servers** — See the full catalog at [modelcontextprotocol.name](https://modelcontextprotocol.name)
+- **[SperaxOS](https://chat.sperax.io)**: Browse and install from the [MCP marketplace](https://chat.sperax.io/community/mcp)
+- **All 27 MCP servers**: See the full catalog at [modelcontextprotocol.name](https://modelcontextprotocol.name)
 
-> Powered by [modelcontextprotocol.name](https://modelcontextprotocol.name) — the open MCP HTTP gateway
+> Powered by [modelcontextprotocol.name](https://modelcontextprotocol.name), an MCP HTTP gateway
 
 ## Star History
 
