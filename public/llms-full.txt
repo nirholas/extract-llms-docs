@@ -1,0 +1,100 @@
+# llm.energy
+
+> llm.energy is a free web app, REST API and MCP server that finds a documentation site's llms.txt, llms-full.txt or install.md and turns it into agent-ready markdown, JSON, YAML or ZIP files for AI assistants. It needs no account and no API key for extraction.
+
+Source: https://github.com/nirholas/extract-llms-docs (public repository, proprietary license, all rights reserved). Hosted app: https://llm.energy. Documentation site: https://docs.llm.energy.
+
+## What it does
+
+Given a documentation site, llm.energy looks for `/llms-full.txt`, then `/llms.txt`, and if neither exists at the exact URL it probes common documentation hosts and paths. It splits the content into one markdown file per section, writes an `AGENT-GUIDE.md` addressed to AI assistants, counts tokens, and lets you download the result. It also checks whether a site has an `install.md`, and ships a generator for both `llms.txt` and `install.md`.
+
+Web pages:
+
+- `/` extract one site
+- `/batch` extract up to 50 sites in one run
+- `/directory` curated list of documentation sites that publish llms.txt, with live online checks
+- `/generator` visual editor that writes an llms.txt file
+- `/install-generator` generates install.md from a GitHub repository or a documentation URL
+
+## REST API
+
+Base URL: `https://llm.energy/api`. No authentication. Rate limits are per client IP, in a one-minute window, and kept in server memory.
+
+### GET /api/validate
+
+`/api/validate?url=docs.stripe.com` returns `{"exists":true,"type":"standard","size":0,"url":"https://docs.stripe.com/llms.txt"}`. `type` is `full` or `standard`. `HEAD` is also supported. Limit: 30 requests per minute.
+
+### POST /api/extract
+
+Body `{"url": "docs.stripe.com"}`. Returns `url`, `sourceUrl`, `rawContent`, `documents` (each with `filename`, `title`, `content`, `tokens`), `fullDocument`, `agentGuide` and `stats` (`totalTokens`, `documentCount`, `processingTime`). Responses carry `X-RateLimit-*` and `X-Cache` headers and are cached for 300 seconds. Limit: 30 requests per minute.
+
+### POST /api/batch
+
+Body `{"urls": ["docs.anthropic.com", "docs.stripe.com"]}`. At most 50 URLs per request, 5 processed concurrently, 30 seconds per URL. Returns `results` (`url`, `success`, `error`, `data`) and `stats` (`total`, `successful`, `failed`, `totalTokens`). `GET /api/batch` returns the limits. Limit: 30 requests per minute.
+
+### GET /api/download
+
+`/api/download?url=docs.stripe.com&format=markdown|json|yaml` returns the raw llms-full.txt (or llms.txt) in one format. Any other format value returns HTTP 400. ZIP bundles are built by the web app at `/extract`. `POST /api/download` takes `{url, filename, includeHeader, format}`.
+
+### GET /api/discover
+
+`/api/discover?url=docs.stripe.com` scans common locations and returns `found`, `llmsTxtUrl`, `type`, `scannedUrls` and `timeElapsed`. `quick=true` checks only the exact URL. `timeout` is in milliseconds and capped at 30000.
+
+### GET /api/split and POST /api/split
+
+Splits a site's llms.txt at each top-level heading and returns JSON with `siteName`, `sourceUrl`, `totalPages` and `documents`.
+
+### POST /api/generate-install
+
+Body `{"url": "https://github.com/anthropics/anthropic-sdk-python", "type": "github"}` or `"type": "docs"`. Generates an install.md with Claude. It requires `ANTHROPIC_API_KEY` on the server, so it returns an error on instances that do not set one; the hosted llm.energy instance does not set it. `GET` with the same parameters previews what would be analyzed. Limit: 10 requests per minute.
+
+### POST /api/validate-install and GET /api/validate-install
+
+Validate install.md content (`{"content": "..."}` or `{"url": "..."}`) or check whether a site has an install.md (`?url=`).
+
+### GET /api/sites/verify and GET /api/sites/health
+
+Live checks of directory sites. `verify` takes `url` or `id`, limit 60 per minute, and `POST` batches up to 20 targets. `health` reports all directory sites, limit 30 per minute.
+
+## MCP server
+
+`mcp-server/` in the repository is a stdio MCP server named `llm-energy-mcp` (version 1.0.0). It is not published to npm. Build it from source:
+
+```bash
+git clone https://github.com/nirholas/extract-llms-docs.git
+cd extract-llms-docs/mcp-server
+npm install
+npm run build
+```
+
+Client configuration:
+
+```json
+{
+  "mcpServers": {
+    "llm-energy": {
+      "command": "node",
+      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+    }
+  }
+}
+```
+
+Tools (8): `extract_documentation`, `fetch_llms_txt`, `get_document_section`, `list_extracted_documents`, `get_full_documentation`, `get_agent_guide`, `verify_llms_txt`, `discover_documentation_urls`. The `get_*` and `list_*` tools read the in-memory result of an earlier `extract_documentation` call for the same URL. The server also exposes three prompts: `extract_and_summarize`, `find_api_reference` and `getting_started_guide`.
+
+A separate hosted gateway offers five tools over MCP Streamable HTTP at `https://modelcontextprotocol.name/mcp/extract-llms-docs`: `fetch_llms_txt`, `fetch_llms_full_txt`, `extract_documentation`, `verify_llms_txt`, `discover_documentation_urls`.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/nirholas/extract-llms-docs.git
+cd extract-llms-docs
+pnpm install
+pnpm dev   # http://localhost:3001
+```
+
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test:run`, `pnpm build`. Optional environment variables: `ANTHROPIC_API_KEY` (install.md generation), `ADMIN_KEY` (cache management), `VERIFY_TIMEOUT_MS`, `VERIFY_CACHE_TTL_MS`, `HEALTH_TIMEOUT_MS`.
+
+## License
+
+Proprietary, all rights reserved (see https://github.com/nirholas/extract-llms-docs/blob/main/LICENSE). Using or redistributing the code needs permission from the copyright owner.

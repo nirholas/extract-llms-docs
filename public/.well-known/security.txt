@@ -1,0 +1,5 @@
+Contact: https://github.com/nirholas/extract-llms-docs/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://llm.energy/.well-known/security.txt
+Policy: https://github.com/nirholas/extract-llms-docs/blob/main/SECURITY.md

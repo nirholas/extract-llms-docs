@@ -1,10 +1,52 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { pageMetadata, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'llm.energy | Extract Documentation for AI Agents',
-  description: 'Fetch and organize llms.txt files into downloadable markdown documents ready for Claude, ChatGPT, and other AI assistants.',
-  keywords: ['AI', 'LLM', 'documentation', 'llms.txt', 'markdown', 'Claude', 'ChatGPT'],
+  ...pageMetadata(
+    '/',
+    'llm.energy | Extract llms.txt Documentation for AI Agents',
+    'Free web app, REST API and MCP server that extracts llms.txt and install.md from any documentation site into agent-ready markdown, JSON, YAML or ZIP for Claude, ChatGPT and Cursor.'
+  ),
+  metadataBase: new URL(SITE_URL),
+  keywords: ['llms.txt', 'install.md', 'AI agents', 'documentation extractor', 'MCP server', 'markdown', 'Claude', 'ChatGPT'],
+  authors: [{ name: 'nirholas', url: 'https://github.com/nirholas' }],
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Web',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Person', name: 'nirholas', url: 'https://github.com/nirholas' },
+      sameAs: [REPO_URL],
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${SITE_URL}/#source`,
+      name: 'extract-llms-docs',
+      codeRepository: REPO_URL,
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: 'Node.js',
+      targetProduct: { '@id': `${SITE_URL}/#app` },
+    },
+  ],
 }
 
 export default function RootLayout({
@@ -20,6 +62,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-screen bg-dark-900 antialiased noise-overlay">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
         {/* Skip link for keyboard users */}
         <a 
           href="#main-content" 

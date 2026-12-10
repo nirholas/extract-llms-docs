@@ -1,76 +1,39 @@
 # llm.energy
 
-> Extract documentation for AI agents from any site with llms.txt support
+> llm.energy is a free web app, REST API and MCP server that finds a documentation site's llms.txt, llms-full.txt or install.md and turns it into agent-ready markdown, JSON, YAML or ZIP files for AI assistants. It needs no account and no API key for extraction.
 
-## Overview
+The hosted app at https://llm.energy runs the code in the GitHub repository. The source is public but the license is proprietary (all rights reserved), so it is not open source software. Hosted API rate limits are per IP address and in-memory.
 
-llm.energy is a free, open-source tool that fetches documentation from websites supporting the llms.txt standard and organizes it into downloadable markdown files optimized for AI assistants.
+## Use it
 
-## Quick Start
-
-1. Visit [llm.energy](https://llm.energy)
-2. Paste any documentation URL
-3. Click Extract
-4. Download organized markdown files
-
-## Features
-
-- **Smart Extraction**: Fetches llms.txt or llms-full.txt
-- **Document Parsing**: Splits content into organized markdown sections
-- **Agent-Ready Output**: Includes AGENT-GUIDE.md for AI assistants
-- **MCP Server**: Model Context Protocol server for programmatic access
-- **Bulk Download**: Individual files or ZIP bundle
-
-## Output Files
-
-- `llms-full.md` - Complete consolidated documentation
-- `AGENT-GUIDE.md` - Usage instructions for AI assistants
-- Individual `.md` files - One per documentation section
+- [Extract a site](https://llm.energy/): paste a documentation URL, get split markdown sections, a full document and an AGENT-GUIDE.md
+- [Batch extract](https://llm.energy/batch): up to 50 URLs in one request, 5 processed at a time
+- [Site directory](https://llm.energy/directory): documentation sites that publish llms.txt, with live online checks
+- [llms.txt generator](https://llm.energy/generator): write your own llms.txt in a visual editor
+- [install.md generator](https://llm.energy/install-generator): generate install.md from a GitHub repo or docs URL (needs ANTHROPIC_API_KEY on the server; the hosted instance does not have it configured)
 
 ## API
 
-### Extract Documentation
-```
-POST /api/extract
-Body: { "url": "https://docs.example.com" }
-Returns: ExtractionResult with documents, stats, and metadata
-```
+- [Full reference](https://llm.energy/llms-full.txt): every endpoint, parameter and limit in one file
+- [API reference on the docs site](https://docs.llm.energy/api-reference/)
+- `GET https://llm.energy/api/validate?url=<site>`: does the site publish llms.txt? Returns `{exists, type, size, url}`
+- `POST https://llm.energy/api/extract` with `{"url": "<site>"}`: documents, fullDocument, agentGuide and token stats
+- `POST https://llm.energy/api/batch` with `{"urls": [...]}`: extract several sites in one call
+- `GET https://llm.energy/api/download?url=<site>&format=markdown|json|yaml`: the raw file in one format
 
-### Download as ZIP
-```
-POST /api/download
-Body: { documents, fullDocument, agentGuide, siteName }
-Returns: ZIP file blob
-```
+## MCP server
 
-### MCP Server
-```json
-{
-  "mcpServers": {
-    "llm-energy": {
-      "command": "node",
-      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
-    }
-  }
-}
-```
+- [MCP server README](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/README.md): 8 tools, run from source (not published to npm)
+- Hosted HTTP gateway (5 tools): https://modelcontextprotocol.name/mcp/extract-llms-docs
 
-## MCP Server Tools
+## Docs and source
 
-- `extract_documentation` - Extract and parse docs from a URL
-- `fetch_llms_txt` - Fetch raw llms.txt content
-- `get_document_section` - Get specific section by filename
-- `list_extracted_documents` - List all extracted sections
-- `get_full_documentation` - Get consolidated llms-full.md
-- `get_agent_guide` - Get AGENT-GUIDE.md
+- [Documentation site](https://docs.llm.energy/)
+- [GitHub repository](https://github.com/nirholas/extract-llms-docs)
+- [README](https://github.com/nirholas/extract-llms-docs/blob/main/README.md)
 
-## Links
+## Optional
 
-- Website: https://llm.energy
-- Documentation: https://docs.llm.energy
-- GitHub: https://github.com/nirholas/lyra-tool-discovery
-- Author: https://x.com/nichxbt
-
-## License
-
-MIT
+- [llms.txt standard](https://llmstxt.org)
+- [install.md standard](https://installmd.org)
+- [Security policy](https://github.com/nirholas/extract-llms-docs/blob/main/SECURITY.md)
