@@ -226,7 +226,7 @@ The server fetches `/llms-full.txt` (or `/llms.txt` as fallback) from the target
 
 ## License
 
-MIT
+Proprietary, all rights reserved. See the [LICENSE](../LICENSE) file at the repository root.
 
 ## Author
 

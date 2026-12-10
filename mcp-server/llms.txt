@@ -70,6 +70,16 @@ Get AI agent usage guide.
 - Returns: AGENT-GUIDE.md with usage instructions
 - Requires: Prior extraction
 
+### verify_llms_txt
+Check whether a site has a valid llms.txt or llms-full.txt.
+- Input: `{ "url": "docs.stripe.com" }`
+- Returns: Availability status, file location and basic metadata
+
+### discover_documentation_urls
+Probe the root domain, docs subdomain and common paths for llms.txt.
+- Input: `{ "url": "anthropic.com" }`
+- Returns: Candidate llms.txt locations
+
 ## Example Workflow
 
 1. Extract documentation: `extract_documentation({ "url": "docs.anthropic.com" })`
@@ -86,7 +96,7 @@ Works with any website implementing the llms.txt standard including:
 
 ## Source Code
 
-GitHub: https://github.com/nirholas/lyra-tool-discovery/tree/main/llms-forge/mcp-server
+GitHub: https://github.com/nirholas/extract-llms-docs/tree/main/mcp-server
 
 ## Author
 

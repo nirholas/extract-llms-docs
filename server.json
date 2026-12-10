@@ -8,14 +8,45 @@
     "source": "github"
   },
   "version": "1.0.0",
-  "icons": {
-    "light": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/milady.svg",
-    "dark": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/bg.svg"
-  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://modelcontextprotocol.name/mcp/extract-llms-docs"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/milady.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ],
+      "theme": "light"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/bg.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ],
+      "theme": "dark"
+    }
+  ],
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
-      "keywords": ["llms", "docs", "documentation", "mintlify", "docusaurus", "gitbook", "parser", "mcp", "ai"],
+      "keywords": [
+        "llms",
+        "docs",
+        "documentation",
+        "mintlify",
+        "docusaurus",
+        "gitbook",
+        "parser",
+        "mcp",
+        "ai"
+      ],
       "category": "Developer Tools"
     }
-  }
+  },
+  "websiteUrl": "https://llm.energy"
 }
