@@ -44,7 +44,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.2",
     "@tsparticles/react": "^3.0.0",
-    "@tsparticles/slim": "^3.0.0",
+    "@tsparticles/slim": "^4.6.0",
     "@types/js-yaml": "^4.0.9",
     "@types/react-syntax-highlighter": "^15.5.13",
     "clsx": "^2.1.0",
