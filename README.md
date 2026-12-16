@@ -8,6 +8,11 @@
 </p>
 
 <p align="center">
+  <a href="https://docs.llm.energy">docs.llm.energy</a>
+</p>
+
+
+<p align="center">
   <a href="https://llm.energy"><img src="https://img.shields.io/badge/🌐_Website-llm.energy-black?style=for-the-badge" alt="Website" /></a>
   <a href="https://docs.llm.energy/"><img src="https://img.shields.io/badge/📚_Docs-Read_Docs-black?style=for-the-badge" alt="Documentation" /></a>
   <a href="https://github.com/nirholas/extract-llms-docs/tree/main/mcp-server"><img src="https://img.shields.io/badge/MCP_Server-run_from_source-black?style=for-the-badge&logo=modelcontextprotocol" alt="MCP server, run from source" /></a>
