@@ -44,7 +44,7 @@ export default function Hero() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="text-5xl md:text-7xl font-bold mb-4 leading-[1.1] tracking-tight"
+        className="text-5xl md:text-7xl font-bold mb-4 leading-[1.1] md:leading-none tracking-tight"
       >
         <span className="block text-white">Extract Documentation</span>
         <span className="block text-neutral-500">for AI Agents</span>

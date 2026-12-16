@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ESLint flat config (`eslint.config.mjs`) for Next.js 16
 
 ### Changed
+- Tailwind CSS 4: the theme moved from `tailwind.config.ts` into `src/app/globals.css`, and `@tailwindcss/postcss` replaces `autoprefixer`. Browsers older than Safari 16.4, Chrome 111 and Firefox 128 are no longer supported
+- Major updates to tsParticles 4, framer-motion 15, lucide-react 1, nanoid 6, tailwind-merge 3 and Vitest 5. lucide-react no longer has brand icons, so the GitHub mark is now `src/components/GithubIcon.tsx`
 - README, `docs-site` API reference and MCP tool reference rewritten against the code: real 8 tools and 3 prompts, 30 requests per minute rate limit, real response shapes
 - License wording on the site, README, `llms.txt` and `mcp-server/README.md` now says proprietary, matching `LICENSE`
 - `pnpm lint` runs `eslint .` because `next lint` was removed in Next.js 16
