@@ -4,60 +4,51 @@ llm.energy is split across two hosts:
 
 | Hostname | What it serves | Host |
 |----------|----------------|------|
-| `llm.energy`, `www.llm.energy` | Next.js app (UI and `/api/*`) | Cloud Run service `llm-energy` (project `aerial-vehicle-466722-p5`, region `us-central1`) behind the Cloudflare Worker `llm-energy-proxy` |
+| `llm.energy`, `www.llm.energy` | Next.js app (UI and `/api/*`) | Cloudflare Worker `llm-energy`, reached through the Worker `llm-energy-proxy` |
 | `docs.llm.energy` | MkDocs documentation from `docs-site/` | Cloudflare Pages project `llm-energy` |
 
 The `llm.energy` zone lives on Cloudflare. At Namecheap, the domain's nameservers point to Cloudflare.
 
-## Why there's a Worker in front of Cloud Run
+## App (Cloudflare Workers)
 
-A Cloud Run domain mapping only works for a domain verified in Google Search Console under the deploying account. Instead, the Worker in [`deploy/cloudflare-proxy/`](../deploy/cloudflare-proxy/) is attached to the hostnames as a Workers Custom Domain and forwards each request to the `run.app` URL. Along the way it:
-
-- sets `X-Forwarded-Host` to the public hostname and `X-Forwarded-Proto: https`
-- passes redirects through unchanged (`redirect: "manual"`)
-- rewrites a `Location` header that points at the `run.app` origin back to the public hostname
-
-Cloudflare creates the DNS records and the certificate for a Workers Custom Domain itself. Don't add `A` or `CNAME` records for `llm.energy` or `www`.
-
-## App (Cloud Run)
-
-The repository has no Dockerfile, so Cloud Run builds from source with Google Cloud buildpacks. Run from the repository root:
+The app runs on Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare). [`wrangler.jsonc`](../wrangler.jsonc) defines the Worker and [`open-next.config.ts`](../open-next.config.ts) configures the adapter. From the repository root, with an API token that has Workers Scripts:Edit:
 
 ```bash
-P=aerial-vehicle-466722-p5
-gcloud run deploy llm-energy --source . \
-  --region us-central1 --project "$P" \
-  --service-account "three-ws@$P.iam.gserviceaccount.com" \
-  --build-service-account "projects/$P/serviceAccounts/three-ws-build@$P.iam.gserviceaccount.com" \
-  --update-secrets ADMIN_KEY=llm-energy-admin-key:latest \
-  --memory 1Gi --cpu 1 --allow-unauthenticated
+npm ci
+npm run cf:preview   # optional: run the production build locally in the Workers runtime
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npm run cf:deploy
 ```
 
-### Secrets and environment
+The Worker is published at <https://llm-energy.nirholas-api.workers.dev>.
 
-| Variable | Source | Notes |
-|----------|--------|-------|
-| `ADMIN_KEY` | Secret Manager `llm-energy-admin-key` | Required by `/api/cache`. The runtime service account `three-ws` has `roles/secretmanager.secretAccessor` on it. |
-| `ANTHROPIC_API_KEY` | not set | `/api/generate-install` returns `503` until it's set. To enable it, store the key as a secret and add `--update-secrets ANTHROPIC_API_KEY=<secret>:latest`. |
-| `VERIFY_TIMEOUT_MS`, `VERIFY_CACHE_TTL_MS`, `HEALTH_TIMEOUT_MS` | defaults | Override with `--update-env-vars`. |
+### Limits
 
-To rotate the admin key:
+- **Bundle size:** the free plan allows 3 MB compressed. `cf:deploy` prints the size as `gzip`; it was 2.5 MB in December 2026.
+- **CPU time:** the free plan allows 10 ms per request, and extracting a large site takes 100 to 900 ms. Cloudflare lets some of these through and answers the rest with `503` (`error code: 1102`). The Workers Paid plan allows 30 seconds by default and needs no code change.
+- **Documentation size:** one request loads at most 10 MB of documentation (`MAX_DOCS_BYTES` in [`src/lib/byte-budget.ts`](../src/lib/byte-budget.ts)), because a Worker has 128 MB of memory. If `llms-full.txt` is larger, the app uses `llms.txt` and lists the file it left out in `skippedSources`. If nothing fits, the API returns `413`.
+- **Caches and rate limits** are held in each Worker instance's memory, so they aren't shared between instances.
 
-```bash
-openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add llm-energy-admin-key --data-file=-
-gcloud run services update llm-energy --region us-central1 --update-secrets ADMIN_KEY=llm-energy-admin-key:latest
-```
+### Secrets
 
-## Proxy Worker
+| Variable | Notes |
+|----------|-------|
+| `ADMIN_KEY` | Not set. `DELETE /api/cache` returns `500` until it is. |
+| `ANTHROPIC_API_KEY` | Not set. `/api/generate-install` returns `503` until it is. |
 
-[`deploy/cloudflare-proxy/wrangler.toml`](../deploy/cloudflare-proxy/wrangler.toml) sets the origin URL (`ORIGIN`) and the two custom domains. Redeploy with an API token that has Workers Scripts:Edit and Zone:Edit on `llm.energy`:
+Set one with `npx wrangler secret put ADMIN_KEY`. The optional timeouts in `.env.example` go under `vars` in `wrangler.jsonc`.
+
+## Domain
+
+The `llm.energy` zone is in a different Cloudflare account from the app Worker. The Worker in [`deploy/cloudflare-proxy/`](../deploy/cloudflare-proxy/) runs in the zone's account, holds `llm.energy` and `www.llm.energy` as Workers Custom Domains, and forwards each request to `ORIGIN`. Cloudflare manages the DNS records and certificates for those hostnames. Don't add `A` or `CNAME` records for them.
+
+`ORIGIN` is set in [`deploy/cloudflare-proxy/wrangler.toml`](../deploy/cloudflare-proxy/wrangler.toml). Redeploy with a token for the zone's account that has Workers Scripts:Edit and Zone:Edit on `llm.energy`:
 
 ```bash
 cd deploy/cloudflare-proxy
 CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler@4 deploy
 ```
 
-If the Cloud Run service is recreated under a different URL, update `ORIGIN` and redeploy the Worker.
+If both are ever in the same account, drop the proxy and add the two hostnames to the app Worker as custom domains.
 
 ## Docs (Cloudflare Pages)
 
@@ -74,15 +65,15 @@ npx wrangler@4 pages deploy _site --project-name=llm-energy --branch=main
 ## Verify
 
 ```bash
-curl -sI https://llm.energy | head -1                 # 200 (Worker -> Cloud Run)
+curl -sI https://llm.energy | head -1                 # 200 (proxy Worker -> app Worker)
 curl -s -o /dev/null -w '%{http_code}\n' https://llm.energy/api/extract   # 400 without parameters
 curl -sI https://docs.llm.energy | head -1            # 200 (Pages)
 curl -s -o /dev/null -w '%{redirect_url}\n' https://llm.energy/docs   # https://docs.llm.energy/
-curl -s -X POST -o /dev/null -w '%{http_code}\n' https://llm.energy/api/cache  # 401 without x-admin-key
+curl -s -X DELETE -o /dev/null -w '%{http_code}\n' https://llm.energy/api/cache  # 500 without ADMIN_KEY set, 401 with it
 ```
 
 ## Rollback
 
-- **App:** `gcloud run services update-traffic llm-energy --region us-central1 --to-revisions <REVISION>=100`. List revisions with `gcloud run revisions list --service llm-energy --region us-central1`.
+- **App:** `npx wrangler rollback` from the repository root.
 - **Docs:** in the Cloudflare dashboard, open Pages → `llm-energy` → Deployments and choose **Rollback** on an earlier deployment.
-- **Worker:** `npx wrangler@4 rollback` from `deploy/cloudflare-proxy/`.
+- **Proxy Worker:** `npx wrangler@4 rollback` from `deploy/cloudflare-proxy/`.

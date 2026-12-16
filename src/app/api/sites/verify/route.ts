@@ -1,3 +1,4 @@
+import { readTextStart } from '@/lib/byte-budget'
 import { NextRequest, NextResponse } from 'next/server'
 import { KNOWN_SITES, VerificationResult, LlmsTxtInfo } from '@/data/sites'
 import { getRateLimiter } from '@/lib/rate-limiter'
@@ -53,7 +54,7 @@ async function checkLlmsTxtUrl(url: string): Promise<LlmsTxtInfo | null> {
     const lastModified = response.headers.get('last-modified')
 
     // Read the content to validate it's actually llms.txt format
-    const text = await response.text()
+    const { text, complete } = await readTextStart(response)
     
     // Basic validation: should start with # and contain markdown-like content
     // or contain typical llms.txt patterns
@@ -79,7 +80,7 @@ async function checkLlmsTxtUrl(url: string): Promise<LlmsTxtInfo | null> {
     return {
       exists: true,
       url: response.url, // Final URL after redirects
-      size: contentLength ? parseInt(contentLength, 10) : text.length,
+      size: contentLength ? parseInt(contentLength, 10) : complete ? text.length : undefined,
       lastModified: lastModified || undefined,
       type: isFullLlms ? 'full' : 'standard',
     }

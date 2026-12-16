@@ -17,6 +17,7 @@ interface SplitDocument {
 interface SplitResult {
   siteName: string;
   sourceUrl: string;
+  skippedSources?: string[];
   totalPages: number;
   documents: SplitDocument[];
   manifest: { filename: string; title: string; order: number }[];
@@ -1189,6 +1190,11 @@ END OF ${data.siteName.toUpperCase()} DOCUMENTATION
                   <p className="text-sm text-neutral-500 mt-1">
                     from {result.sourceUrl.split('/').pop()}
                   </p>
+                  {result.skippedSources && (
+                    <p className="text-xs text-neutral-400 mt-2">
+                      {result.skippedSources.map((skipped) => skipped.split('/').pop()).join(', ')} was too large to load here.
+                    </p>
+                  )}
                 </div>
                 
                 {/* install.md Section */}

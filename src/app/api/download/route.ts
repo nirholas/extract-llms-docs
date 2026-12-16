@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getExtensionForFormat, getMimeTypeForFormat } from '@/lib/exporters'
+import { createByteBudget, docsTooLargeMessage, readTextWithin } from '@/lib/byte-budget'
 import type { ExportFormat } from '@/types'
 
 const SUPPORTED_FORMATS: readonly ExportFormat[] = ['markdown', 'json', 'yaml']
@@ -110,6 +111,8 @@ export async function GET(request: NextRequest) {
     // Try to fetch llms-full.txt first, then llms.txt
     let content: string | null = null
     let sourceUrl: string = ''
+    let tooLarge = false
+    const budget = createByteBudget()
     
     const urlsToTry = [
       `${baseUrl}/llms-full.txt`,
@@ -125,7 +128,11 @@ export async function GET(request: NextRequest) {
         })
         
         if (response.ok) {
-          content = await response.text()
+          content = await readTextWithin(response, budget)
+          if (content === null) {
+            tooLarge = true
+            continue
+          }
           sourceUrl = tryUrl
           break
         }
@@ -135,6 +142,9 @@ export async function GET(request: NextRequest) {
     }
     
     if (!content) {
+      if (tooLarge) {
+        return NextResponse.json({ error: docsTooLargeMessage(urlObj.host) }, { status: 413 })
+      }
       return NextResponse.json(
         { error: `No llms.txt or llms-full.txt found at ${urlObj.host}` },
         { status: 404 }
@@ -216,6 +226,8 @@ export async function POST(request: NextRequest) {
     // Try to fetch llms-full.txt first, then llms.txt
     let content: string | null = null
     let sourceUrl: string = ''
+    let tooLarge = false
+    const budget = createByteBudget()
     
     const urlsToTry = [
       `${baseUrl}/llms-full.txt`,
@@ -231,7 +243,11 @@ export async function POST(request: NextRequest) {
         })
         
         if (response.ok) {
-          content = await response.text()
+          content = await readTextWithin(response, budget)
+          if (content === null) {
+            tooLarge = true
+            continue
+          }
           sourceUrl = tryUrl
           break
         }
@@ -241,6 +257,9 @@ export async function POST(request: NextRequest) {
     }
     
     if (!content) {
+      if (tooLarge) {
+        return NextResponse.json({ error: docsTooLargeMessage(urlObj.host) }, { status: 413 })
+      }
       return NextResponse.json(
         { error: `No llms.txt or llms-full.txt found at ${urlObj.host}` },
         { status: 404 }

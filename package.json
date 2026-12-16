@@ -31,6 +31,9 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p ${PORT:-3001}",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint .",
     "test": "vitest",
     "test:run": "vitest run",
@@ -62,6 +65,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
@@ -75,7 +79,8 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.174.0"
   },
   "overrides": {
     "minimatch@^10": "^11.0.1"

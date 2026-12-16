@@ -3,5 +3,5 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   ...nextCoreWebVitals,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', 'public/**', 'docs-site/**', 'mcp-server/**', 'packages/**', 'plugins/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', '.open-next/**', 'out/**', 'build/**', 'coverage/**', 'public/**', 'docs-site/**', 'mcp-server/**', 'packages/**', 'plugins/**', 'next-env.d.ts']),
 ])

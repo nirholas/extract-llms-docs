@@ -1,6 +1,6 @@
-// Reverse proxy from a custom domain to a Cloud Run service.
-// Cloud Run domain mappings need Search Console verification for each domain;
-// this Worker serves the hostname on Cloudflare and forwards to the run.app URL.
+// Reverse proxy from llm.energy to the app Worker.
+// The domain's zone and the app are in different Cloudflare accounts, so this Worker
+// runs in the zone's account, serves the hostname and forwards to ORIGIN.
 export default {
   async fetch(request, env) {
     const incoming = new URL(request.url);

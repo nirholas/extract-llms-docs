@@ -7,6 +7,7 @@ export interface CacheEntry<T> {
   data: T
   timestamp: number
   ttl: number
+  weight: number
 }
 
 export interface CacheOptions {
@@ -14,6 +15,8 @@ export interface CacheOptions {
   ttl?: number
   /** Maximum cache entries (default: 100) */
   maxEntries?: number
+  /** Maximum total weight of all entries, as passed to set() (default: unlimited) */
+  maxWeight?: number
 }
 
 export interface CacheStats {
@@ -51,12 +54,14 @@ export function normalizeUrlKey(url: string): string {
 export class LRUCache<T> {
   private cache: Map<string, CacheEntry<T>>
   private readonly maxEntries: number
+  private readonly maxWeight: number
   private readonly defaultTtl: number
   private stats: CacheStats
 
   constructor(options: CacheOptions = {}) {
     this.cache = new Map()
     this.maxEntries = options.maxEntries ?? 100
+    this.maxWeight = options.maxWeight ?? Infinity
     this.defaultTtl = options.ttl ?? 5 * 60 * 1000 // 5 minutes default
     this.stats = {
       hits: 0,
@@ -98,26 +103,35 @@ export class LRUCache<T> {
   }
 
   /**
-   * Set a value in the cache with optional custom TTL
+   * Set a value in the cache with optional custom TTL.
+   * A value heavier than the cache's maxWeight is not stored.
    */
-  set(key: string, value: T, ttl?: number): void {
+  set(key: string, value: T, ttl?: number, weight = 0): void {
     const normalizedKey = normalizeUrlKey(key)
     const entry: CacheEntry<T> = {
       data: value,
       timestamp: Date.now(),
       ttl: ttl ?? this.defaultTtl,
+      weight,
     }
 
     // If key exists, remove it first to update order
     if (this.cache.has(normalizedKey)) {
       this.cache.delete(normalizedKey)
+      this.stats.size = this.cache.size
     }
 
+    if (weight > this.maxWeight) return
+
+    let totalWeight = weight
+    for (const existing of this.cache.values()) totalWeight += existing.weight
+
     // Check if we need to evict
-    while (this.cache.size >= this.maxEntries) {
+    while (this.cache.size >= this.maxEntries || totalWeight > this.maxWeight) {
       // Get the oldest entry (first in Map iteration order)
       const oldestKey = this.cache.keys().next().value
       if (oldestKey !== undefined) {
+        totalWeight -= this.cache.get(oldestKey)?.weight ?? 0
         this.cache.delete(oldestKey)
         this.stats.evictions++
       } else {
@@ -228,6 +242,8 @@ export class LRUCache<T> {
 
 // Default cache instances for the application
 const DEFAULT_EXTRACTION_CACHE_TTL = 5 * 60 * 1000 // 5 minutes
+// Characters of documentation held in memory; a Cloudflare Worker has 128 MB in total
+const EXTRACTION_CACHE_MAX_WEIGHT = 12_000_000
 const DEFAULT_VALIDATION_CACHE_TTL = 2 * 60 * 1000 // 2 minutes
 
 // Singleton cache instance for extractions
@@ -241,6 +257,7 @@ export function getExtractionCache<T>(): LRUCache<T> {
     extractionCacheInstance = new LRUCache<T>({
       ttl: DEFAULT_EXTRACTION_CACHE_TTL,
       maxEntries: 100,
+      maxWeight: EXTRACTION_CACHE_MAX_WEIGHT,
     })
   }
   return extractionCacheInstance as LRUCache<T>

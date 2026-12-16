@@ -14,10 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mcp-server/package.json`: `mcpName`, `homepage`, `bugs` and `repository.directory`; `server.json` lists the hosted streamable-http endpoint and uses the schema's icon array
 - `examples/extract-docs.mjs`: runnable script that validates a site, extracts its llms.txt and writes the markdown files to disk
 - ESLint flat config (`eslint.config.mjs`) for Next.js 16
+- `skippedSources` in extract, split and batch responses: files left out because they were over the size limit
 
 ### Changed
 - Tailwind CSS 4: the theme moved from `tailwind.config.ts` into `src/app/globals.css`, and `@tailwindcss/postcss` replaces `autoprefixer`. Browsers older than Safari 16.4, Chrome 111 and Firefox 128 are no longer supported
 - Major updates to tsParticles 4, framer-motion 15, lucide-react 1, nanoid 6, tailwind-merge 3 and Vitest 5. lucide-react no longer has brand icons, so the GitHub mark is now `src/components/GithubIcon.tsx`
+- The app runs on Cloudflare Workers through the OpenNext adapter (`npm run cf:deploy`) instead of Cloud Run
+- One request loads at most 10 MB of documentation. A larger `llms-full.txt` is skipped in favor of `llms.txt`; if nothing fits, the API returns HTTP 413
 - README, `docs-site` API reference and MCP tool reference rewritten against the code: real 8 tools and 3 prompts, 30 requests per minute rate limit, real response shapes
 - License wording on the site, README, `llms.txt` and `mcp-server/README.md` now says proprietary, matching `LICENSE`
 - `pnpm lint` runs `eslint .` because `next lint` was removed in Next.js 16

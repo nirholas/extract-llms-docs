@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createByteBudget, docsTooLargeMessage, readTextWithin } from '@/lib/byte-budget'
 import { discoverLlmsTxt } from '@/lib/url-discovery'
 import { fetchInstallMd, parseInstallMd, isValidInstallMd } from '@/lib/install-md-parser'
 import type { ParsedInstallMd } from '@/types'
@@ -87,6 +88,8 @@ export async function GET(request: NextRequest) {
     // Fetch llms-full.txt or llms.txt
     let content: string | null = null
     let sourceUrl: string = ''
+    const skippedSources: string[] = []
+    const budget = createByteBudget()
     let discoveredUrl: string | null = null
     
     // First try the exact URL provided
@@ -96,7 +99,8 @@ export async function GET(request: NextRequest) {
           headers: { 'User-Agent': 'llms-forge/1.0' },
         })
         if (response.ok) {
-          const text = await response.text()
+          const text = await readTextWithin(response, budget)
+          if (text === null) skippedSources.push(tryUrl)
           // Verify it's not an HTML error page
           if (text && !text.trim().toLowerCase().startsWith('<!doctype') && !text.trim().toLowerCase().startsWith('<html')) {
             content = text
@@ -112,20 +116,31 @@ export async function GET(request: NextRequest) {
       const discovery = await discoverLlmsTxt(targetUrl, { timeoutMs: 20000 })
       
       if (discovery.found && discovery.llmsTxtUrl) {
-        try {
-          const response = await fetch(discovery.llmsTxtUrl, {
-            headers: { 'User-Agent': 'llms-forge/1.0' },
-          })
-          if (response.ok) {
-            content = await response.text()
-            sourceUrl = discovery.llmsTxtUrl
+        // If the full file is over the limit, use the standard llms.txt next to it
+        const candidates = new Set([discovery.llmsTxtUrl, discovery.llmsTxtUrl.replace(/llms-full\.txt$/, 'llms.txt')])
+        for (const tryUrl of candidates) {
+          try {
+            const response = await fetch(tryUrl, {
+              headers: { 'User-Agent': 'llms-forge/1.0' },
+            })
+            if (!response.ok) continue
+            content = await readTextWithin(response, budget)
+            if (content === null) {
+              skippedSources.push(tryUrl)
+              continue
+            }
+            sourceUrl = tryUrl
             discoveredUrl = discovery.url
-          }
-        } catch { /* continue to error */ }
+            break
+          } catch { continue }
+        }
       }
     }
     
     if (!content) {
+      if (skippedSources.length > 0) {
+        return NextResponse.json({ error: docsTooLargeMessage(urlObj.host), skippedSources }, { status: 413 })
+      }
       return NextResponse.json(
         { 
           error: `No llms.txt found for ${urlObj.host}`,
@@ -189,6 +204,7 @@ export async function GET(request: NextRequest) {
       siteName,
       sourceUrl,
       discoveredFrom: discoveredUrl,
+      skippedSources: skippedSources.length > 0 ? skippedSources : undefined,
       totalPages: documents.length,
       documents,
       // Also include a manifest/index
@@ -239,6 +255,8 @@ export async function POST(request: NextRequest) {
     // Fetch llms-full.txt or llms.txt
     let content: string | null = null
     let sourceUrl: string = ''
+    const skippedSources: string[] = []
+    const budget = createByteBudget()
     
     // First try the exact URL provided
     for (const tryUrl of [`${baseUrl}/llms-full.txt`, `${baseUrl}/llms.txt`]) {
@@ -247,7 +265,8 @@ export async function POST(request: NextRequest) {
           headers: { 'User-Agent': 'llms-forge/1.0' },
         })
         if (response.ok) {
-          const text = await response.text()
+          const text = await readTextWithin(response, budget)
+          if (text === null) skippedSources.push(tryUrl)
           if (text && !text.trim().toLowerCase().startsWith('<!doctype') && !text.trim().toLowerCase().startsWith('<html')) {
             content = text
             sourceUrl = tryUrl
@@ -262,19 +281,30 @@ export async function POST(request: NextRequest) {
       const discovery = await discoverLlmsTxt(targetUrl, { timeoutMs: 20000 })
       
       if (discovery.found && discovery.llmsTxtUrl) {
-        try {
-          const response = await fetch(discovery.llmsTxtUrl, {
-            headers: { 'User-Agent': 'llms-forge/1.0' },
-          })
-          if (response.ok) {
-            content = await response.text()
-            sourceUrl = discovery.llmsTxtUrl
-          }
-        } catch { /* continue to error */ }
+        // If the full file is over the limit, use the standard llms.txt next to it
+        const candidates = new Set([discovery.llmsTxtUrl, discovery.llmsTxtUrl.replace(/llms-full\.txt$/, 'llms.txt')])
+        for (const tryUrl of candidates) {
+          try {
+            const response = await fetch(tryUrl, {
+              headers: { 'User-Agent': 'llms-forge/1.0' },
+            })
+            if (!response.ok) continue
+            content = await readTextWithin(response, budget)
+            if (content === null) {
+              skippedSources.push(tryUrl)
+              continue
+            }
+            sourceUrl = tryUrl
+            break
+          } catch { continue }
+        }
       }
     }
     
     if (!content) {
+      if (skippedSources.length > 0) {
+        return NextResponse.json({ error: docsTooLargeMessage(urlObj.host), skippedSources }, { status: 413 })
+      }
       return NextResponse.json(
         { 
           error: `No llms.txt found for ${urlObj.host}`,

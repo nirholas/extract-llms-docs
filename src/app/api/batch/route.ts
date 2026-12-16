@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { ExtractionResult, Document, BatchRequest, BatchResponse, BatchResult, ExportFormat } from '@/types'
+import { createByteBudget, docsTooLargeMessage, readTextWithin, type ByteBudget } from '@/lib/byte-budget'
 import { getRateLimiter, getClientIp, createRateLimitResponse } from '@/lib/rate-limiter'
 
 /**
@@ -38,7 +39,7 @@ function slugify(text: string): string {
 /**
  * Extract content from a single URL
  */
-async function extractFromUrl(url: string): Promise<ExtractionResult> {
+async function extractFromUrl(url: string, budget: ByteBudget): Promise<ExtractionResult> {
   const startTime = Date.now()
   
   // Normalize URL
@@ -52,6 +53,7 @@ async function extractFromUrl(url: string): Promise<ExtractionResult> {
   
   let content: string | null = null
   let sourceUrl: string = ''
+  const skippedSources: string[] = []
   
   const urlsToTry = [
     `${baseUrl}/llms-full.txt`,
@@ -73,7 +75,11 @@ async function extractFromUrl(url: string): Promise<ExtractionResult> {
       clearTimeout(timeoutId)
       
       if (response.ok) {
-        content = await response.text()
+        content = await readTextWithin(response, budget)
+        if (content === null) {
+          skippedSources.push(tryUrl)
+          continue
+        }
         sourceUrl = tryUrl
         break
       }
@@ -83,6 +89,9 @@ async function extractFromUrl(url: string): Promise<ExtractionResult> {
   }
   
   if (!content) {
+    if (skippedSources.length > 0) {
+      throw new Error(`${docsTooLargeMessage(urlObj.host)} shared by all sites in a batch`)
+    }
     throw new Error(`No llms.txt or llms-full.txt found at ${urlObj.host}`)
   }
   
@@ -145,6 +154,7 @@ async function extractFromUrl(url: string): Promise<ExtractionResult> {
     documents,
     fullDocument,
     agentGuide,
+    skippedSources: skippedSources.length > 0 ? skippedSources : undefined,
     stats: {
       totalTokens,
       documentCount: documents.length,
@@ -161,12 +171,14 @@ async function processUrlsWithConcurrency(
   maxConcurrent: number
 ): Promise<BatchResult[]> {
   const results: BatchResult[] = []
+  // One budget for the whole batch: every result is held in memory until the response is sent
+  const budget = createByteBudget()
   const pending: Promise<void>[] = []
   
   for (const url of urls) {
     const promise = (async () => {
       try {
-        const data = await extractFromUrl(url)
+        const data = await extractFromUrl(url, budget)
         results.push({
           url,
           success: true,

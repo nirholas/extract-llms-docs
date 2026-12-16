@@ -2,6 +2,10 @@ allowBuilds:
   "@tsparticles/engine": true
   esbuild: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@opennextjs/aws@4.3.1'
+  - '@opennextjs/cloudflare@1.21.1'
+  - wrangler@4.174.0
 overrides:
   '@babel/core@7': '^7.29.6'
   'baseline-browser-mapping@2': '^2.11.0'

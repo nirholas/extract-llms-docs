@@ -41,6 +41,7 @@ export interface ExtractionResult {
   fullDocument: Document
   agentGuide: Document
   linkedSources?: LinkedSource[]  // Info about linked llms.txt files that were fetched
+  skippedSources?: string[]  // Files left out because they were over the size limit
   stats: {
     totalTokens: number
     documentCount: number

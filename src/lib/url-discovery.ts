@@ -33,6 +33,8 @@
  * 18. Redirect following and final URL analysis
  */
 
+import { readTextStart } from '@/lib/byte-budget'
+
 // ============================================================================
 // Types & Interfaces
 // ============================================================================
@@ -428,7 +430,7 @@ async function checkForLlmsTxt(
       })
       
       if (response.ok) {
-        const text = await response.text()
+        const { text } = await readTextStart(response)
         
         if (isValidLlmsTxtContent(text)) {
           return {
@@ -475,7 +477,7 @@ async function checkWellKnownPaths(
         })
         
         if (response.ok) {
-          const text = await response.text()
+          const { text } = await readTextStart(response)
           if (isValidLlmsTxtContent(text)) {
             return {
               found: true,

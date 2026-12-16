@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ExtractionResult, Document, ExportFormat, LinkedSource } from '@/types'
 import { getExtractionCache, normalizeUrlKey } from '@/lib/cache'
 import { getRateLimiter, getClientIp, createRateLimitResponse } from '@/lib/rate-limiter'
+import { createByteBudget, docsTooLargeMessage, readTextWithin, type ByteBudget } from '@/lib/byte-budget'
 import { exportToFormat, getMimeTypeForFormat, getFilenameForFormat } from '@/lib/exporters'
 
 /**
@@ -31,6 +32,7 @@ interface LinkedLlmsTxt {
   description?: string;
   content?: string;
   isFull?: boolean;  // Whether this is a -full.txt version
+  tooLarge?: boolean;  // Left out because it did not fit the size limit
 }
 
 /**
@@ -108,7 +110,7 @@ function detectLinkedLlmsTxtFiles(content: string, baseUrl: string): LinkedLlmsT
 /**
  * Fetch content from a linked llms.txt file
  */
-async function fetchLinkedLlmsTxt(file: LinkedLlmsTxt): Promise<LinkedLlmsTxt> {
+async function fetchLinkedLlmsTxt(file: LinkedLlmsTxt, budget: ByteBudget): Promise<LinkedLlmsTxt> {
   try {
     const response = await fetch(file.url, {
       headers: {
@@ -117,8 +119,8 @@ async function fetchLinkedLlmsTxt(file: LinkedLlmsTxt): Promise<LinkedLlmsTxt> {
     });
     
     if (response.ok) {
-      const content = await response.text();
-      return { ...file, content };
+      const content = await readTextWithin(response, budget);
+      return content === null ? { ...file, tooLarge: true } : { ...file, content };
     }
   } catch (error) {
     console.error(`Failed to fetch linked llms.txt: ${file.url}`, error);
@@ -130,14 +132,14 @@ async function fetchLinkedLlmsTxt(file: LinkedLlmsTxt): Promise<LinkedLlmsTxt> {
 /**
  * Fetch all linked llms.txt files in parallel
  */
-async function fetchAllLinkedLlmsTxt(files: LinkedLlmsTxt[]): Promise<LinkedLlmsTxt[]> {
+async function fetchAllLinkedLlmsTxt(files: LinkedLlmsTxt[], budget: ByteBudget): Promise<LinkedLlmsTxt[]> {
   // Limit concurrent fetches to avoid overwhelming servers
   const MAX_CONCURRENT = 5;
   const results: LinkedLlmsTxt[] = [];
   
   for (let i = 0; i < files.length; i += MAX_CONCURRENT) {
     const batch = files.slice(i, i + MAX_CONCURRENT);
-    const batchResults = await Promise.all(batch.map(fetchLinkedLlmsTxt));
+    const batchResults = await Promise.all(batch.map(file => fetchLinkedLlmsTxt(file, budget)));
     results.push(...batchResults);
   }
   
@@ -242,6 +244,8 @@ export async function POST(request: NextRequest) {
     
     let content: string | null = null
     let sourceUrl: string = ''
+    const budget = createByteBudget()
+    const skippedSources: string[] = []
     
     // Build list of subdomains to check
     const subdomains = [
@@ -263,8 +267,15 @@ export async function POST(request: NextRequest) {
         })
         
         if (response.ok) {
-          content = await response.text()
-          sourceUrl = tryUrl
+          content = await readTextWithin(response, budget)
+          if (content === null) {
+            // Too large: use the llms.txt of this same host before trying the others
+            skippedSources.push(tryUrl)
+            subdomains.splice(subdomains.indexOf(subdomain), 1)
+            subdomains.unshift(subdomain)
+          } else {
+            sourceUrl = tryUrl
+          }
           break
         }
       } catch {
@@ -284,7 +295,11 @@ export async function POST(request: NextRequest) {
           })
           
           if (response.ok) {
-            content = await response.text()
+            content = await readTextWithin(response, budget)
+            if (content === null) {
+              skippedSources.push(tryUrl)
+              continue
+            }
             sourceUrl = tryUrl
             break
           }
@@ -295,6 +310,9 @@ export async function POST(request: NextRequest) {
     }
     
     if (!content) {
+      if (skippedSources.length > 0) {
+        return NextResponse.json({ error: docsTooLargeMessage(urlObj.host), skippedSources }, { status: 413 })
+      }
       return NextResponse.json(
         { error: `No llms.txt or llms-full.txt found at ${urlObj.host}` },
         { status: 404 }
@@ -308,7 +326,11 @@ export async function POST(request: NextRequest) {
     
     if (linkedFiles.length > 0) {
       // Fetch all linked llms.txt files
-      linkedLlmsTxtData = await fetchAllLinkedLlmsTxt(linkedFiles);
+      linkedLlmsTxtData = await fetchAllLinkedLlmsTxt(
+        linkedFiles.filter(file => !skippedSources.includes(file.url)),
+        budget
+      );
+      skippedSources.push(...linkedLlmsTxtData.filter(file => file.tooLarge).map(file => file.url));
     }
     
     // Simple parsing - split by ## headers
@@ -438,6 +460,7 @@ export async function POST(request: NextRequest) {
       fullDocument,
       agentGuide,
       linkedSources: linkedSources.length > 0 ? linkedSources : undefined,
+      skippedSources: skippedSources.length > 0 ? skippedSources : undefined,
       stats: {
         totalTokens,
         documentCount: documents.length,
@@ -447,7 +470,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Cache the successful result
-    cache.set(cacheKey, result)
+    const weight = documents.reduce((sum, doc) => sum + doc.content.length, content.length + combinedContent.length)
+    cache.set(cacheKey, result, undefined, weight)
     
     // Check for format parameter
     const formatParam = request.nextUrl.searchParams.get('format') as ExportFormat | null

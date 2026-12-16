@@ -405,7 +405,7 @@ cp .env.example .env.local
 
 | Hostname | Serves | Hosted on |
 |----------|--------|-----------|
-| [llm.energy](https://llm.energy), `www.llm.energy` | The Next.js app and its `/api/*` routes | Cloud Run service `llm-energy`, fronted by the Cloudflare Worker `llm-energy-proxy` |
+| [llm.energy](https://llm.energy), `www.llm.energy` | The Next.js app and its `/api/*` routes | Cloudflare Worker `llm-energy`, reached through the Worker `llm-energy-proxy` |
 | [docs.llm.energy](https://docs.llm.energy) | MkDocs site built from [`docs-site/`](docs-site/) | Cloudflare Pages project `llm-energy` |
 
 Redeploy commands, DNS layout and rollback: [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
