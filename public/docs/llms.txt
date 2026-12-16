@@ -27,9 +27,9 @@ llm.energy fetches documentation from websites that support the llms.txt standar
 ```json
 {
   "mcpServers": {
-    "llm-energy": {
-      "command": "node",
-      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+    "llms-docs": {
+      "command": "npx",
+      "args": ["-y", "@nirholas/extract-llms-docs"]
     }
   }
 }
@@ -37,16 +37,19 @@ llm.energy fetches documentation from websites that support the llms.txt standar
 
 ## MCP Tools
 
-The stdio server in mcp-server/ exposes eight tools. The get_* and list_* tools read results cached by extract_documentation in the same session.
+The npm package @nirholas/extract-llms-docs has eleven read-only tools. They extract on demand and cache the result.
 
-- extract_documentation (url): extract and parse a site's llms.txt into sections, a full document and an agent guide
-- fetch_llms_txt (url): raw llms.txt or llms-full.txt content
-- get_document_section (url, filename): one section of an extracted site
-- list_extracted_documents (url): sections of an extracted site
-- get_full_documentation (url): the consolidated llms-full.md
-- get_agent_guide (url): the generated AGENT-GUIDE.md
-- verify_llms_txt (url): does the site publish a valid llms.txt
-- discover_documentation_urls (url): probe common locations for llms.txt
+- search_documentation (url, query, limit): best matching sections with snippets. Start here.
+- get_document_section (url, filename, include_subsections, max_tokens, offset): read one section
+- list_extracted_documents (url, max_level, offset, limit): sections with sizes
+- extract_documentation (url, refresh): download, split and return an outline
+- get_full_documentation (url, max_tokens, offset): the whole file in pages
+- get_agent_guide (url, max_tokens, offset): source, size and outline as markdown
+- fetch_llms_txt (url, prefer, max_tokens, offset): the raw file
+- list_documentation_links (url, query, offset, limit): pages the index links to
+- read_documentation_page (url, max_tokens, offset): one page as markdown
+- verify_llms_txt (url): does the site publish a usable file
+- discover_documentation_urls (url): check related hosts and common paths
 
 Prompts: extract_and_summarize, find_api_reference, getting_started_guide.
 

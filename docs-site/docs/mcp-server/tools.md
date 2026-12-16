@@ -1,113 +1,162 @@
 # Tools Reference
 
-Available MCP tools for llm.energy. The stdio server in `mcp-server/` exposes eight tools, three prompts and resources for cached extractions.
+The `@nirholas/extract-llms-docs` MCP server has eleven read-only tools, three prompts, and resources for extracted sites.
 
-The `get_*` and `list_*` tools read results that `extract_documentation` cached in memory during the same server session, so call `extract_documentation` first.
+Tools extract a site on demand and keep the result in memory for 15 minutes, so no tool has to run before another. Tools that return text come in pages: when a result is cut short, it gives the `offset` for the next call.
 
 ---
 
-## extract_documentation
+## search_documentation
 
-Extract and parse documentation from a website that has llms.txt or llms-full.txt.
+Find the sections that best match a query. Returns each section's filename, title, size, score and a snippet. Start here when you know what you are looking for.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | Documentation site URL, for example `docs.anthropic.com` |
-
-**Output**
-
-- Extraction summary
-- List of parsed documents with token counts
-- Statistics (processing time, document count, total tokens)
-
----
-
-## fetch_llms_txt
-
-Fetch the raw llms.txt or llms-full.txt content without parsing.
-
-**Parameters**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | string | Yes | Documentation site URL |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `query` | string | Yes | Keywords |
+| `limit` | number | No | Most results to return. Default 8 |
 
 ---
 
 ## get_document_section
 
-Get one document section from a previously extracted site.
+Read one section.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | The URL that was previously extracted |
-| `filename` | string | Yes | Section filename, for example `getting-started.md` |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `filename` | string | Yes | Section filename from a search or listing, for example `getting-started.md` |
+| `include_subsections` | boolean | No | Include the headings nested under this one. Default true |
+| `max_tokens` | number | No | Largest amount of text to return, in estimated tokens. Default 10,000 |
+| `offset` | number | No | Character position to start from |
 
 ---
 
 ## list_extracted_documents
 
-List all document sections from a previously extracted URL.
+List sections with their filenames, heading levels and sizes.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | The URL that was previously extracted |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `max_level` | number | No | Leave out headings deeper than this level. Default 6 |
+| `offset` | number | No | Number of sections to skip |
+| `limit` | number | No | Most sections to return. Default 100 |
+
+---
+
+## extract_documentation
+
+Download a site's `llms-full.txt` (or `llms.txt`), split it into sections and return an outline: title, source, totals and the first 50 sections.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `refresh` | boolean | No | Download again even if a cached copy exists. Default false |
 
 ---
 
 ## get_full_documentation
 
-Get the consolidated documentation (`llms-full.md`) from a previously extracted URL.
+Read the whole documentation file, in pages. These files can be very large, so prefer search.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | The URL that was previously extracted |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `max_tokens` | number | No | Largest amount of text to return, in estimated tokens. Default 10,000 |
+| `offset` | number | No | Character position to start from |
 
 ---
 
 ## get_agent_guide
 
-Get the generated `AGENT-GUIDE.md` from a previously extracted URL.
+Get a generated `AGENT-GUIDE.md` with the source, size and outline of the documentation.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | The URL that was previously extracted |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `max_tokens` | number | No | Largest amount of text to return, in estimated tokens. Default 10,000 |
+| `offset` | number | No | Character position to start from |
+
+---
+
+## fetch_llms_txt
+
+Fetch the raw file, always fresh from the site.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `prefer` | string | No | `full` tries `llms-full.txt` first, `index` tries `llms.txt` first. Default `full` |
+| `max_tokens` | number | No | Largest amount of text to return, in estimated tokens. Default 10,000 |
+| `offset` | number | No | Character position to start from |
+
+---
+
+## list_documentation_links
+
+List the pages that an `llms.txt` index links to.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
+| `query` | string | No | Only links whose title, URL or description contains this text |
+| `offset` | number | No | Number of links to skip |
+| `limit` | number | No | Most links to return. Default 100 |
+
+---
+
+## read_documentation_page
+
+Read one page as markdown. If the page is HTML, the server looks for the `.md` version that many documentation sites publish.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | string | Yes | Address of the page |
+| `max_tokens` | number | No | Largest amount of text to return, in estimated tokens. Default 10,000 |
+| `offset` | number | No | Character position to start from |
 
 ---
 
 ## verify_llms_txt
 
-Check whether a website has a valid llms.txt or llms-full.txt, and where it lives.
+Check whether a site publishes a usable `llms.txt` or `llms-full.txt`. Error pages served as HTML do not count.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | Website URL to verify, for example `docs.stripe.com` |
-
-This tool performs live HTTP checks, so it is a good first step before extraction.
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
 
 ---
 
 ## discover_documentation_urls
 
-Discover possible llms.txt locations for a domain by checking the root domain, a docs subdomain and common paths.
+Look for llms.txt files on a domain, its usual documentation subdomains, common paths and its parent domain.
 
 **Parameters**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | string | Yes | Base URL or domain to check |
+| `url` | string | Yes | Domain, path or full URL, for example `docs.stripe.com` |
 
 ---
 
@@ -115,6 +164,16 @@ Discover possible llms.txt locations for a domain by checking the root domain, a
 
 | Prompt | Arguments | Purpose |
 |--------|-----------|---------|
-| `extract_and_summarize` | `url` | Extract a site's docs and summarize them |
-| `find_api_reference` | `url`, optional `topic` | Locate the API reference for a topic |
-| `getting_started_guide` | `url` | Build a getting-started guide from the docs |
+| `extract_and_summarize` | `url` | Summarize what a site's docs cover |
+| `find_api_reference` | `url`, optional `topic` | Find the API reference for a topic |
+| `getting_started_guide` | `url` | Write a getting started guide from the docs |
+
+---
+
+## Resources
+
+| URI | Content |
+|-----|---------|
+| `llms-forge://{site}/full` | The whole documentation file |
+| `llms-forge://{site}/guide` | The generated agent guide |
+| `llms-forge://{site}/{filename}` | One section |

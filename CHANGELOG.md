@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- MCP server 2.0.0, published to npm as `@nirholas/extract-llms-docs`: search, linked pages, paging, Streamable HTTP and protection against requests to internal addresses. See [mcp-server/CHANGELOG.md](mcp-server/CHANGELOG.md)
 - Site discoverability: canonical links, Open Graph and Twitter cards, JSON-LD (`WebSite`, `SoftwareApplication`, `SoftwareSourceCode`), `robots.txt` that allows search and AI crawlers, `sitemap.xml`, a generated `/og.png` share image, `/llms-full.txt` and `/.well-known/security.txt`
 - README FAQ and quick start; `AGENTS.md` build, test and lint commands
 - `mcp-server/package.json`: `mcpName`, `homepage`, `bugs` and `repository.directory`; `server.json` lists the hosted streamable-http endpoint and uses the schema's icon array

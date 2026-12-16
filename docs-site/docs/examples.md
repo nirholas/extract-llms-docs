@@ -124,13 +124,14 @@ Claude: [Uses extract_documentation tool]
 ```
 You: "What MCP tools do you have for documentation?"
 
-Claude: "I have access to llm-energy with these tools:
-        - extract_documentation: Extract docs from a URL
-        - fetch_llms_txt: Get raw llms.txt content
-        - get_document_section: Read one section of an extracted site
-        - list_extracted_documents: List the sections of an extracted site
-        - get_full_documentation, get_agent_guide, verify_llms_txt
-          and discover_documentation_urls"
+Claude: "I have access to llms-docs with these tools:
+        - search_documentation: Find the sections that match a query
+        - get_document_section: Read one section
+        - extract_documentation: Get an outline of a site's docs
+        - list_documentation_links and read_documentation_page:
+          Follow the links in an llms.txt index
+        - verify_llms_txt and discover_documentation_urls:
+          Check where a site publishes its docs"
 
 You: "Extract docs from docs.anthropic.com"
 

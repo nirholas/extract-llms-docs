@@ -66,9 +66,9 @@ Extract documentation for AI agents. Fetch llms.txt and install.md from any docu
     ```json
     {
       "mcpServers": {
-        "llm-energy": {
-          "command": "node",
-          "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+        "llms-docs": {
+          "command": "npx",
+          "args": ["-y", "@nirholas/extract-llms-docs"]
         }
       }
     }

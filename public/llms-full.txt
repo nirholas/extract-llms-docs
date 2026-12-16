@@ -58,29 +58,20 @@ Live checks of directory sites. `verify` takes `url` or `id`, limit 60 per minut
 
 ## MCP server
 
-`mcp-server/` in the repository is a stdio MCP server named `llm-energy-mcp` (version 1.0.0). It is not published to npm. Build it from source:
-
-```bash
-git clone https://github.com/nirholas/extract-llms-docs.git
-cd extract-llms-docs/mcp-server
-npm install
-npm run build
-```
-
-Client configuration:
+The MCP server is the npm package `@nirholas/extract-llms-docs`. It needs Node.js 22 or later and no API key. Client configuration:
 
 ```json
 {
   "mcpServers": {
-    "llm-energy": {
-      "command": "node",
-      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+    "llms-docs": {
+      "command": "npx",
+      "args": ["-y", "@nirholas/extract-llms-docs"]
     }
   }
 }
 ```
 
-Tools (8): `extract_documentation`, `fetch_llms_txt`, `get_document_section`, `list_extracted_documents`, `get_full_documentation`, `get_agent_guide`, `verify_llms_txt`, `discover_documentation_urls`. The `get_*` and `list_*` tools read the in-memory result of an earlier `extract_documentation` call for the same URL. The server also exposes three prompts: `extract_and_summarize`, `find_api_reference` and `getting_started_guide`.
+Tools (11): `search_documentation`, `get_document_section`, `list_extracted_documents`, `extract_documentation`, `get_full_documentation`, `get_agent_guide`, `fetch_llms_txt`, `list_documentation_links`, `read_documentation_page`, `verify_llms_txt`, `discover_documentation_urls`. They extract on demand and cache the result, so none has to run first. The server also has three prompts: `extract_and_summarize`, `find_api_reference` and `getting_started_guide`. Add `--http` to serve Streamable HTTP instead of stdio.
 
 A separate hosted gateway offers five tools over MCP Streamable HTTP at `https://modelcontextprotocol.name/mcp/extract-llms-docs`: `fetch_llms_txt`, `fetch_llms_full_txt`, `extract_documentation`, `verify_llms_txt`, `discover_documentation_urls`.
 

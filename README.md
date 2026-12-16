@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://llm.energy"><img src="https://img.shields.io/badge/🌐_Website-llm.energy-black?style=for-the-badge" alt="Website" /></a>
   <a href="https://docs.llm.energy/"><img src="https://img.shields.io/badge/📚_Docs-Read_Docs-black?style=for-the-badge" alt="Documentation" /></a>
-  <a href="https://github.com/nirholas/extract-llms-docs/tree/main/mcp-server"><img src="https://img.shields.io/badge/MCP_Server-run_from_source-black?style=for-the-badge&logo=modelcontextprotocol" alt="MCP server, run from source" /></a>
+  <a href="https://github.com/nirholas/extract-llms-docs/tree/main/mcp-server"><img src="https://img.shields.io/badge/MCP_Server-npm-black?style=for-the-badge&logo=npm" alt="MCP server on npm" /></a>
 </p>
 
 <p align="center">
@@ -159,26 +159,23 @@ See [examples/README.md](examples/README.md) for the full walkthrough.
 <details>
 <summary>📦 <strong>Click to expand MCP Server setup</strong></summary>
 
-The MCP server is not published to npm yet. Build it from this repository, then point your MCP client at the built file (Claude Desktop, Cursor, etc.):
-
-```bash
-git clone https://github.com/nirholas/extract-llms-docs.git
-cd extract-llms-docs/mcp-server
-npm install
-npm run build
-```
-
-Then add (use the real absolute path to your clone):
+Add this to your MCP client (Claude Desktop, Cursor, etc.). It needs Node.js 22 or later and no API key:
 
 ```json
 {
   "mcpServers": {
-    "llm-energy": {
-      "command": "node",
-      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+    "llms-docs": {
+      "command": "npx",
+      "args": ["-y", "@nirholas/extract-llms-docs"]
     }
   }
 }
+```
+
+For Claude Code:
+
+```bash
+claude mcp add llms-docs -- npx -y @nirholas/extract-llms-docs
 ```
 
 See [MCP Server Documentation](https://docs.llm.energy/mcp-server/installation/) for detailed setup.
@@ -261,20 +258,23 @@ curl "https://llm.energy/api/generate-install?url=https://github.com/anthropics/
 
 ## 🤖 MCP Server Tools
 
-The MCP server exposes the following tools for AI agents:
+The MCP server, [`@nirholas/extract-llms-docs`](mcp-server/README.md), gives AI agents these read-only tools:
 
-| Tool | Description |
-|------|-------------|
-| `extract_documentation` | Extract and parse a site's llms.txt into sections, a full document and an agent guide, and cache the result |
-| `fetch_llms_txt` | Fetch the raw llms.txt or llms-full.txt without parsing |
-| `get_document_section` | Get one section of a previously extracted site by filename |
-| `list_extracted_documents` | List the sections of a previously extracted site |
-| `get_full_documentation` | Get the consolidated `llms-full.md` of a previously extracted site |
-| `get_agent_guide` | Get the generated `AGENT-GUIDE.md` of a previously extracted site |
-| `verify_llms_txt` | Check whether a site has a valid llms.txt and get file info |
-| `discover_documentation_urls` | Probe the root domain, docs subdomain and common paths for llms.txt |
+| Tool | What it does |
+| --- | --- |
+| `search_documentation` | Finds the sections that best match a query, with a snippet of each |
+| `get_document_section` | Reads one section, with the subsections nested under it |
+| `list_extracted_documents` | Lists sections with their sizes |
+| `extract_documentation` | Downloads and splits a site's documentation and returns an outline |
+| `get_full_documentation` | Reads the whole file, in pages |
+| `get_agent_guide` | Returns a generated `AGENT-GUIDE.md`: source, size and outline |
+| `fetch_llms_txt` | Returns the raw `llms.txt` or `llms-full.txt` |
+| `list_documentation_links` | Lists the pages an `llms.txt` index links to |
+| `read_documentation_page` | Reads one page as markdown, using the site's `.md` version if the page is HTML |
+| `verify_llms_txt` | Checks whether a site publishes a usable file |
+| `discover_documentation_urls` | Checks a domain's documentation subdomains, common paths and parent domain |
 
-The `get_*` and `list_*` tools read results cached in memory by `extract_documentation` in the same server session. The server also exposes the prompts `extract_and_summarize`, `find_api_reference` and `getting_started_guide`.
+Tools extract on demand and cache the result, so no tool has to run first. The server also has the prompts `extract_and_summarize`, `find_api_reference` and `getting_started_guide`, and can run over stdio or Streamable HTTP.
 
 ---
 
@@ -290,10 +290,10 @@ The hosted app and API at llm.energy are free to use with no account and no key 
 No. The code is public on GitHub, but the [LICENSE](LICENSE) is proprietary and all rights are reserved. Ask the owner for permission before reusing it.
 
 **How do I install the MCP server in Claude Desktop, Claude Code or Cursor?**
-It is not published to npm. Build `mcp-server/` from source (see [MCP Server](#mcp-server)), then point the client at `dist/index.js`. For Claude Code: `claude mcp add llm-energy -- node /absolute/path/to/extract-llms-docs/mcp-server/dist/index.js`. Or skip the build and use the hosted HTTP gateway under [Live HTTP Deployment](#-live-http-deployment).
+Run it with `npx -y @nirholas/extract-llms-docs`; see [MCP Server](#mcp-server) for the client configuration. For Claude Code: `claude mcp add llms-docs -- npx -y @nirholas/extract-llms-docs`. Without Node.js, use the hosted HTTP gateway under [Live HTTP Deployment](#-live-http-deployment).
 
 **What if a site has no llms.txt?**
-`/api/validate` and the MCP `verify_llms_txt` tool report `exists: false`, and `/api/discover` (MCP: `discover_documentation_urls`) probes common documentation hosts and paths. Nothing is generated for sites that publish no file; use the [llms.txt generator](https://llm.energy/generator) to write one.
+`/api/validate` reports `exists: false` and the MCP `verify_llms_txt` tool reports `available: false`, and `/api/discover` (MCP: `discover_documentation_urls`) probes common documentation hosts and paths. Nothing is generated for sites that publish no file; use the [llms.txt generator](https://llm.energy/generator) to write one.
 
 **Which export formats are supported?**
 Markdown, JSON and YAML from `GET /api/download` (other values return HTTP 400 in the current source), and a ZIP of the split files from the web app at `/extract`.
@@ -508,7 +508,7 @@ Built by nich - https://x.com/nichxbt
 
 ## 🌐 Live HTTP Deployment
 
-**Extract LLMs Docs** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport, with no local installation required. This gateway is a separate, smaller tool set (5 tools) than the stdio server above (8 tools).
+**Extract LLMs Docs** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport, with no local installation required. This gateway is a separate, smaller tool set (5 tools) than the npm package above (11 tools).
 
 **Endpoint:**
 ```
