@@ -1,1 +1,25 @@
-{"name":"llms-docs-extractor","version":"1.0.0","description":"Verify, discover and extract llms.txt documentation from any site through the llm.energy MCP server.","author":{"name":"nirholas"},"repository":"https://github.com/nirholas/extract-llms-docs","homepage":"https://llm.energy","keywords":["llms-txt","documentation","mcp","agents"]}
+{
+  "name": "llms-docs-extractor",
+  "version": "2.0.0",
+  "description": "Find, search and read the llms.txt documentation of any site through the extract-llms-docs MCP server.",
+  "author": {
+    "name": "nirholas"
+  },
+  "repository": "https://github.com/nirholas/extract-llms-docs",
+  "homepage": "https://llm.energy",
+  "keywords": [
+    "llms-txt",
+    "documentation",
+    "mcp",
+    "agents"
+  ],
+  "mcpServers": {
+    "llms-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@nirholas/extract-llms-docs"
+      ]
+    }
+  }
+}

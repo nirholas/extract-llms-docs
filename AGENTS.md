@@ -16,7 +16,7 @@ Requires Node.js 20.9 or later and pnpm (the repo ships `pnpm-lock.yaml`).
 - `pnpm typecheck` runs `tsc --noEmit`.
 - `pnpm test:run` runs the Vitest suite once (`pnpm test` watches).
 - `pnpm build` runs `next build`; `pnpm start` serves it on `PORT` (default 3001).
-- MCP server: `cd mcp-server && npm install && npm run build`, then `node dist/index.js` (stdio).
+- MCP server: `cd mcp-server && npm install && npm test`, then `node dist/cli.js` (stdio) or `node dist/cli.js --http`.
 - Docs site: `pnpm docs:install` then `pnpm docs:build` (MkDocs, writes `public/docs`).
 
 ### Layout
@@ -24,7 +24,7 @@ Requires Node.js 20.9 or later and pnpm (the repo ships `pnpm-lock.yaml`).
 - `src/app/**`: pages (`/`, `/extract`, `/batch`, `/directory`, `/generator`, `/install-generator`), `api/**` route handlers, `robots.ts`, `sitemap.ts` and the `og.png` route.
 - `src/lib/seo.ts`: shared canonical and Open Graph metadata. Page routes are client components, so their metadata lives in each route's `layout.tsx`.
 - `public/`: static files served at the site root (`llms.txt`, `llms-full.txt`, `.well-known/security.txt`) and the built docs in `public/docs`.
-- `mcp-server/`: the stdio MCP server. `docs-site/`: MkDocs sources for docs.llm.energy.
+- `mcp-server/`: the MCP server, published to npm as `@nirholas/extract-llms-docs`. Its version must match in `package.json` and the root `server.json` (twice). `docs-site/`: MkDocs sources for docs.llm.energy.
 
 ### Terminal Management
 

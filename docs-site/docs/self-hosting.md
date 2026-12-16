@@ -62,11 +62,10 @@ vercel --prod
 
 ## MCP Server
 
-To run the MCP server locally:
+To share one MCP server with a team, run it over HTTP with a token:
 
 ```bash
-cd llms-forge/mcp-server
-pnpm install
-pnpm build
-pnpm start
+LLMS_DOCS_HTTP_TOKEN="$(openssl rand -hex 32)" npx -y @nirholas/extract-llms-docs --http --host 0.0.0.0 --port 3333
 ```
+
+The endpoint is `/mcp` and the health check is `/healthz`. Put a TLS proxy in front of it. See [Installation](mcp-server/installation.md#run-over-http) for the settings.

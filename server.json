@@ -2,18 +2,14 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nirholas/extract-llms-docs",
   "title": "Extract LLMs Docs",
-  "description": "Extract llms.txt from any docs site - Mintlify, Docusaurus, GitBook parser",
+  "description": "Find, search and read the llms.txt documentation that sites publish for AI agents. No API key.",
+  "version": "2.0.0",
+  "websiteUrl": "https://docs.llm.energy/mcp-server/installation/",
   "repository": {
     "url": "https://github.com/nirholas/extract-llms-docs",
-    "source": "github"
+    "source": "github",
+    "subfolder": "mcp-server"
   },
-  "version": "1.0.0",
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://modelcontextprotocol.name/mcp/extract-llms-docs"
-    }
-  ],
   "icons": [
     {
       "src": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/milady.svg",
@@ -32,21 +28,71 @@
       "theme": "dark"
     }
   ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@nirholas/extract-llms-docs",
+      "version": "2.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LLMS_DOCS_ALLOWED_HOSTS",
+          "description": "Comma-separated hosts that may be requested, subdomains included. Default: any public host",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "LLMS_DOCS_ALLOW_PRIVATE_HOSTS",
+          "description": "Allow private network addresses, for intranet documentation",
+          "format": "boolean",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "false"
+        },
+        {
+          "name": "LLMS_DOCS_TIMEOUT_MS",
+          "description": "Time limit for one request, in milliseconds",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "15000"
+        },
+        {
+          "name": "LLMS_DOCS_MAX_TOKENS",
+          "description": "Default size of one result, in estimated tokens",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "10000"
+        },
+        {
+          "name": "LLMS_DOCS_CACHE_TTL_SECONDS",
+          "description": "How long extractions are cached; 0 turns the cache off",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "900"
+        }
+      ]
+    }
+  ],
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
       "keywords": [
-        "llms",
-        "docs",
+        "llms.txt",
+        "llms-full.txt",
         "documentation",
-        "mintlify",
-        "docusaurus",
-        "gitbook",
-        "parser",
+        "docs",
+        "search",
         "mcp",
-        "ai"
+        "ai-agents"
       ],
       "category": "Developer Tools"
     }
-  },
-  "websiteUrl": "https://llm.energy"
+  }
 }

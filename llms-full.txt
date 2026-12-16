@@ -31,7 +31,7 @@ Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test:run`, `pnpm build`.
 
 ## MCP server
 
-`mcp-server/` is a stdio MCP server (not published to npm; build it from source with `npm install && npm run build`). Tools: `extract_documentation`, `fetch_llms_txt`, `get_document_section`, `list_extracted_documents`, `get_full_documentation`, `get_agent_guide`, `verify_llms_txt`, `discover_documentation_urls`.
+`mcp-server/` is the MCP server, published to npm as `@nirholas/extract-llms-docs`. Run it with `npx -y @nirholas/extract-llms-docs` (stdio) or add `--http` for Streamable HTTP. Tools: `search_documentation`, `get_document_section`, `list_extracted_documents`, `extract_documentation`, `get_full_documentation`, `get_agent_guide`, `fetch_llms_txt`, `list_documentation_links`, `read_documentation_page`, `verify_llms_txt`, `discover_documentation_urls`.
 
 ## Repository
 

@@ -1,131 +1,111 @@
-import type { Document, ParsedSection } from './types.js'
+import type { Section } from './types.js'
 
-/**
- * Converts a title string to a URL-friendly filename
- */
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-/**
- * Estimates token count from text (rough approximation: ~4 chars per token)
- */
+/** Rough size: about four characters per token in English text. */
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4)
 }
 
-/**
- * Extracts the site name from a URL
- */
-export function extractSiteName(url: string): string {
-  try {
-    const urlObj = new URL(url)
-    let hostname = urlObj.hostname.replace(/^www\./, '')
-    const parts = hostname.split('.')
-    if (parts.length >= 2) {
-      return parts[parts.length - 2]
-    }
-    return hostname
-  } catch {
-    return 'documentation'
-  }
+/** Filename-safe form of a heading. Keeps letters and digits of every script. */
+export function slugify(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+    .trim()
+    .replace(/[\s-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+}
+
+/** Heading text without link targets, emphasis marks or a closing `##`. */
+function cleanTitle(text: string): string {
+  return text
+    .replace(/\s+#+\s*$/, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*`]/g, '')
+    .trim()
 }
 
 /**
- * Parses llms.txt content into sections based on markdown headers
+ * Splits markdown at its headings. Lines inside fenced code blocks are never headings,
+ * so shell comments such as `# install` stay in their example. Text before the first
+ * heading becomes a section called Overview.
  */
-export function parseMarkdownSections(content: string): ParsedSection[] {
-  const lines = content.split('\n')
-  const sections: ParsedSection[] = []
-  
-  let currentSection: ParsedSection | null = null
-  let contentLines: string[] = []
-  
+export function parseSections(markdown: string): Section[] {
+  const lines = markdown.replace(/^﻿/, '').split(/\r\n|\n|\r/)
+  const sections: Section[] = []
+  const used = new Set<string>()
+  let title = 'Overview'
+  let level = 1
+  let buffer: string[] = []
+  let fence: { mark: string; length: number } | undefined
+
+  const flush = () => {
+    const content = buffer.join('\n').trim()
+    buffer = []
+    if (!content) return
+    const base = slugify(title) || 'section'
+    let filename = `${base}.md`
+    for (let n = 1; used.has(filename); n++) filename = `${base}-${n}.md`
+    used.add(filename)
+    sections.push({ filename, title, level, content, tokens: estimateTokens(content) })
+  }
+
   for (const line of lines) {
-    const headerMatch = line.match(/^(#{1,6})\s+(.+)$/)
-    
-    if (headerMatch) {
-      if (currentSection) {
-        currentSection.content = contentLines.join('\n').trim()
-        if (currentSection.content || currentSection.title) {
-          sections.push(currentSection)
-        }
-      }
-      
-      const level = headerMatch[1].length
-      const title = headerMatch[2].trim()
-      
-      currentSection = { title, level, content: '' }
-      contentLines = []
-    } else {
-      contentLines.push(line)
+    const fenceLine = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
+    if (fence) {
+      const closes =
+        fenceLine && fenceLine[1]![0] === fence.mark && fenceLine[1]!.length >= fence.length && !fenceLine[2]!.trim()
+      if (closes) fence = undefined
+      buffer.push(line)
+      continue
     }
-  }
-  
-  if (currentSection) {
-    currentSection.content = contentLines.join('\n').trim()
-    if (currentSection.content || currentSection.title) {
-      sections.push(currentSection)
+    if (fenceLine && !(fenceLine[1]![0] === '`' && fenceLine[2]!.includes('`'))) {
+      fence = { mark: fenceLine[1]![0]!, length: fenceLine[1]!.length }
+      buffer.push(line)
+      continue
     }
+    const heading = /^ {0,3}(#{1,6})[ \t]+(.*\S)\s*$/.exec(line)
+    if (heading) {
+      flush()
+      level = heading[1]!.length
+      title = cleanTitle(heading[2]!) || 'Section'
+    }
+    buffer.push(line)
   }
-  
-  if (sections.length === 0 && content.trim()) {
-    sections.push({
-      title: 'Documentation',
-      level: 1,
-      content: content.trim()
-    })
-  }
-  
+  flush()
   return sections
 }
 
-/**
- * Converts parsed sections into Document objects
- */
-export function sectionsToDocuments(sections: ParsedSection[]): Document[] {
-  const documents: Document[] = []
-  const usedFilenames = new Set<string>()
-  
-  for (const section of sections) {
-    let baseFilename = slugify(section.title) || 'section'
-    
-    let filename = `${baseFilename}.md`
-    let counter = 1
-    while (usedFilenames.has(filename)) {
-      filename = `${baseFilename}-${counter}.md`
-      counter++
-    }
-    usedFilenames.add(filename)
-    
-    const headerPrefix = '#'.repeat(Math.min(section.level, 6))
-    const documentContent = `${headerPrefix} ${section.title}\n\n${section.content}`.trim()
-    
-    documents.push({
-      filename,
-      title: section.title,
-      content: documentContent,
-      tokens: estimateTokens(documentContent)
-    })
-  }
-  
-  return documents
+/** The section at `index` plus everything nested under it. */
+export function withSubsections(sections: Section[], index: number): Section[] {
+  const root = sections[index]
+  if (!root) return []
+  let end = index + 1
+  while (end < sections.length && sections[end]!.level > root.level) end++
+  return sections.slice(index, end)
 }
 
-/**
- * Main parsing function
- */
-export function parseLlmsContent(content: string): Document[] {
-  if (!content || !content.trim()) {
-    return []
+export interface DocLink {
+  title: string
+  url: string
+  description?: string
+}
+
+/** Links listed in an llms.txt index (`- [Title](url): description`). Http and https only. */
+export function parseLinks(markdown: string, baseUrl: string): DocLink[] {
+  const links: DocLink[] = []
+  const seen = new Set<string>()
+  for (const match of markdown.matchAll(/^\s*[-*+]\s+\[([^\]]+)\]\(([^)\s]+)[^)]*\)(?:\s*[:–-]\s*(.+))?/gm)) {
+    let url: URL
+    try {
+      url = new URL(match[2]!, baseUrl)
+    } catch {
+      continue
+    }
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || seen.has(url.href)) continue
+    seen.add(url.href)
+    links.push({ title: match[1]!.trim(), url: url.href, description: match[3]?.trim() || undefined })
   }
-  
-  const sections = parseMarkdownSections(content)
-  return sectionsToDocuments(sections)
+  return links
 }

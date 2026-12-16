@@ -1,26 +1,33 @@
-export interface Document {
+export interface Section {
+  /** Stable name within one extraction, for example `getting-started.md`. */
+  filename: string
+  title: string
+  /** Heading level, 1 to 6. */
+  level: number
+  /** The heading and the text up to the next heading of any level. */
+  content: string
+  tokens: number
+}
+
+export interface GeneratedDocument {
   filename: string
   title: string
   content: string
   tokens: number
 }
 
-export interface ExtractionResult {
-  url: string
-  sourceUrl: string
-  rawContent: string
-  documents: Document[]
-  fullDocument: Document
-  agentGuide: Document
-  stats: {
-    totalTokens: number
-    documentCount: number
-    processingTime: number
-  }
-}
+export type Variant = 'full' | 'index'
 
-export interface ParsedSection {
+export interface Extraction {
+  /** Cache key for the requested site, such as `docs.stripe.com` or `example.com/docs`. */
+  site: string
+  sourceUrl: string
+  /** `full` for llms-full.txt, `index` for llms.txt. */
+  variant: Variant
   title: string
-  level: number
-  content: string
+  raw: string
+  sections: Section[]
+  fullDocument: GeneratedDocument
+  agentGuide: GeneratedDocument
+  extractedAt: string
 }

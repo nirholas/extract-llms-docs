@@ -1,0 +1,39 @@
+name: MCP server
+
+on:
+  push:
+    branches: [main]
+    paths: [mcp-server/**, server.json, .github/workflows/mcp-server.yml]
+  pull_request:
+    paths: [mcp-server/**, server.json, .github/workflows/mcp-server.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Versions match
+        run: |
+          node -e '
+            const pkg = require("./package.json"), server = require("../server.json");
+            const seen = [pkg.version, server.version, ...server.packages.map((p) => p.version)];
+            if (new Set(seen).size !== 1) { console.error("Versions differ:", seen); process.exit(1) }
+          '

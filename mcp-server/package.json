@@ -1,46 +1,71 @@
 {
-  "name": "@llm-energy/mcp-server",
-  "version": "1.0.0",
-  "description": "MCP server for llm.energy - Extract documentation from any site with llms.txt support",
+  "name": "@nirholas/extract-llms-docs",
+  "version": "2.0.0",
+  "description": "MCP server that finds, reads and searches llms.txt documentation from any site. Stdio and Streamable HTTP, no API key.",
   "mcpName": "io.github.nirholas/extract-llms-docs",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "bin": {
-    "llm-energy-mcp": "./dist/index.js"
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
+  "bin": {
+    "extract-llms-docs": "dist/cli.js",
+    "llm-energy-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "llms.txt"
+  ],
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "start": "node dist/index.js",
-    "prepare": "npm run build"
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "prepack": "npm run build"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
-    "llms",
+    "llms-txt",
+    "llms.txt",
+    "llms-full.txt",
     "documentation",
-    "ai",
-    "llms-txt"
+    "docs",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "context"
   ],
-  "author": "nich (https://x.com/nichxbt)",
-  "license": "MIT",
+  "author": "nirholas (https://github.com/nirholas)",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/extract-llms-docs",
+    "url": "git+https://github.com/nirholas/extract-llms-docs.git",
     "directory": "mcp-server"
   },
-  "homepage": "https://llm.energy",
+  "homepage": "https://docs.llm.energy/mcp-server/installation/",
   "bugs": {
     "url": "https://github.com/nirholas/extract-llms-docs/issues"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.0"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
-    "typescript": "^5.4.5"
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.3"
   },
   "engines": {
-    "node": "^22.20.0 || >=24.5.0"
+    "node": ">=22"
   }
 }

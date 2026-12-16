@@ -23,7 +23,7 @@ The hosted app at https://llm.energy runs the code in the GitHub repository. The
 
 ## MCP server
 
-- [MCP server README](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/README.md): 8 tools, run from source (not published to npm)
+- [MCP server README](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/README.md): 11 tools, run with `npx -y @nirholas/extract-llms-docs`
 - Hosted HTTP gateway (5 tools): https://modelcontextprotocol.name/mcp/extract-llms-docs
 
 ## Docs and source

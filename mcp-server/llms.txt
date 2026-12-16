@@ -1,109 +1,39 @@
-# llm.energy MCP Server
+# Extract LLMs Docs: MCP server
 
-> Extract documentation from any website with llms.txt support using the Model Context Protocol
+> MCP server that finds, searches and reads the documentation sites publish in llms.txt and llms-full.txt. Runs over stdio or Streamable HTTP. No API key. Requires Node.js 22 or later.
 
-## Overview
+## Install
 
-llm.energy MCP Server is a Model Context Protocol server that allows AI assistants to extract, parse, and access documentation from websites that implement the llms.txt standard.
+Command: `npx -y @nirholas/extract-llms-docs`
 
-## Installation
-
-Build from source (not published to npm yet):
-```bash
-git clone https://github.com/nirholas/extract-llms-docs.git
-cd extract-llms-docs/mcp-server
-npm install
-npm run build
-```
-
-Then configure your client:
 ```json
 {
   "mcpServers": {
-    "llm-energy": {
-      "command": "node",
-      "args": ["/absolute/path/to/extract-llms-docs/mcp-server/dist/index.js"]
+    "llms-docs": {
+      "command": "npx",
+      "args": ["-y", "@nirholas/extract-llms-docs"]
     }
   }
 }
 ```
 
-Or install the `llm-energy-mcp` command globally from the local checkout:
-```bash
-npm install -g .
-```
+## Tools
 
-## Available Tools
+Every tool takes `url`: a domain, a path or a full URL. Extraction happens on demand and is cached.
 
-### extract_documentation
-Extract and parse documentation from a website.
-- Input: `{ "url": "docs.anthropic.com" }`
-- Returns: Extraction summary with document list and statistics
-- Caches results for subsequent access
+- search_documentation (url, query, limit): best matching sections with snippets. Start here.
+- get_document_section (url, filename, include_subsections, max_tokens, offset): read one section
+- list_extracted_documents (url, max_level, offset, limit): sections with sizes
+- extract_documentation (url, refresh): download, split and return an outline
+- get_full_documentation (url, max_tokens, offset): the whole file in pages
+- get_agent_guide (url, max_tokens, offset): source, size and outline as markdown
+- fetch_llms_txt (url, prefer, max_tokens, offset): the raw file
+- list_documentation_links (url, query, offset, limit): pages the index links to
+- read_documentation_page (url, max_tokens, offset): one page as markdown
+- verify_llms_txt (url): does the site publish a usable file
+- discover_documentation_urls (url): check related hosts and common paths
 
-### fetch_llms_txt
-Fetch raw llms.txt content without parsing.
-- Input: `{ "url": "stripe.com" }`
-- Returns: Raw markdown content
+## Links
 
-### get_document_section
-Get a specific document section by filename.
-- Input: `{ "url": "docs.anthropic.com", "filename": "getting-started.md" }`
-- Returns: Markdown content of that section
-- Requires: Prior extraction
-
-### list_extracted_documents
-List all available document sections.
-- Input: `{ "url": "docs.anthropic.com" }`
-- Returns: List of all documents with token counts
-- Requires: Prior extraction
-
-### get_full_documentation
-Get complete consolidated documentation with table of contents.
-- Input: `{ "url": "docs.anthropic.com" }`
-- Returns: Full llms-full.md content
-- Requires: Prior extraction
-
-### get_agent_guide
-Get AI agent usage guide.
-- Input: `{ "url": "docs.anthropic.com" }`
-- Returns: AGENT-GUIDE.md with usage instructions
-- Requires: Prior extraction
-
-### verify_llms_txt
-Check whether a site has a valid llms.txt or llms-full.txt.
-- Input: `{ "url": "docs.stripe.com" }`
-- Returns: Availability status, file location and basic metadata
-
-### discover_documentation_urls
-Probe the root domain, docs subdomain and common paths for llms.txt.
-- Input: `{ "url": "anthropic.com" }`
-- Returns: Candidate llms.txt locations
-
-## Example Workflow
-
-1. Extract documentation: `extract_documentation({ "url": "docs.anthropic.com" })`
-2. List sections: `list_extracted_documents({ "url": "docs.anthropic.com" })`
-3. Read section: `get_document_section({ "url": "docs.anthropic.com", "filename": "api-reference.md" })`
-
-## Supported Websites
-
-Works with any website implementing the llms.txt standard including:
-- docs.anthropic.com
-- stripe.com
-- modelcontextprotocol.io
-- And many more
-
-## Source Code
-
-GitHub: https://github.com/nirholas/extract-llms-docs/tree/main/mcp-server
-
-## Author
-
-Created by nich
-- Twitter: https://x.com/nichxbt
-- GitHub: https://github.com/nirholas
-
-## License
-
-MIT
+- [README](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/README.md): configuration, HTTP mode and security
+- [Changelog](https://github.com/nirholas/extract-llms-docs/blob/main/mcp-server/CHANGELOG.md)
