@@ -1106,7 +1106,7 @@ END OF ${data.siteName.toUpperCase()} DOCUMENTATION
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
       {/* Header */}
-      <header className="border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-xs sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link 
@@ -1299,9 +1299,9 @@ END OF ${data.siteName.toUpperCase()} DOCUMENTATION
                         {result.installMd.todoItems.map((item: InstallMdTodoItem, idx: number) => (
                           <div key={idx} className="flex items-start gap-3 text-neutral-300">
                             {item.completed ? (
-                              <CheckSquare className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                              <CheckSquare className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                             ) : (
-                              <Square className="w-4 h-4 text-neutral-500 flex-shrink-0 mt-0.5" />
+                              <Square className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" />
                             )}
                             <span className={item.completed ? 'line-through text-neutral-500' : ''}>{item.text}</span>
                           </div>

@@ -207,7 +207,7 @@ export default function InstallMdWizard({ onComplete }: InstallMdWizardProps) {
                   value={data.productName}
                   onChange={(e) => setData(prev => ({ ...prev, productName: e.target.value }))}
                   placeholder="e.g., Mintlify CLI"
-                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500"
                 />
                 <p className="mt-1 text-xs text-neutral-500">
                   Will be converted to lowercase-hyphenated format (e.g., mintlify-cli)
@@ -225,7 +225,7 @@ export default function InstallMdWizard({ onComplete }: InstallMdWizardProps) {
                   value={data.description}
                   onChange={(e) => setData(prev => ({ ...prev, description: e.target.value }))}
                   placeholder="e.g., Documentation and setup instructions for Mintlify CLI"
-                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500"
                 />
               </div>
 
@@ -240,7 +240,7 @@ export default function InstallMdWizard({ onComplete }: InstallMdWizardProps) {
                   value={data.objective}
                   onChange={(e) => setData(prev => ({ ...prev, objective: e.target.value }))}
                   placeholder="e.g., Install the CLI and set up a local preview environment"
-                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500"
                 />
                 <p className="mt-1 text-xs text-neutral-500">
                   What should the installation achieve?
@@ -258,7 +258,7 @@ export default function InstallMdWizard({ onComplete }: InstallMdWizardProps) {
                   value={data.doneWhen}
                   onChange={(e) => setData(prev => ({ ...prev, doneWhen: e.target.value }))}
                   placeholder="e.g., Local server is running at http://localhost:3000"
-                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500"
                 />
                 <p className="mt-1 text-xs text-neutral-500">
                   Specific verification criteria for success

@@ -102,7 +102,7 @@ export default function GeneratorPage() {
           className="mb-8 p-4 bg-white/5 border border-neutral-700 rounded-xl"
         >
           <div className="flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-white mt-0.5 flex-shrink-0" />
+            <Sparkles className="w-5 h-5 text-white mt-0.5 shrink-0" />
             <div>
               <h2 className="font-medium text-white mb-1">What is llms.txt?</h2>
               <p className="text-sm text-neutral-400">

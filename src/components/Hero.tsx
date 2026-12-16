@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Github, ArrowRight, FileText, Bot, Download } from 'lucide-react'
+import { ArrowRight, FileText, Bot, Download } from 'lucide-react'
+import GithubIcon from '@/components/GithubIcon'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import UrlInput from './UrlInput'
@@ -32,7 +33,7 @@ export default function Hero() {
         animate={{ opacity: 1, scale: 1 }}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6"
       >
-        <Github className="w-4 h-4 text-white/60" />
+        <GithubIcon className="w-4 h-4 text-white/60" />
         <span className="text-sm font-medium text-neutral-400">
           Free to use, <span className="text-white font-semibold">source on GitHub</span>
         </span>
@@ -131,7 +132,7 @@ export default function Hero() {
           rel="noopener noreferrer"
           className="px-6 py-3 bg-transparent border border-neutral-700 rounded-xl font-semibold text-white hover:border-neutral-500 hover:bg-white/5 transition-all flex items-center gap-2"
         >
-          <Github className="w-4 h-4" />
+          <GithubIcon className="w-4 h-4" />
           View on GitHub
         </a>
       </motion.div>

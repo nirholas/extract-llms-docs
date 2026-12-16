@@ -151,7 +151,7 @@ export default function BatchResults({ results, stats, processingTime }: BatchRe
             <select
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-              className="px-3 py-2 bg-black border border-neutral-700 rounded-lg text-sm text-white focus:border-neutral-500 focus:outline-none"
+              className="px-3 py-2 bg-black border border-neutral-700 rounded-lg text-sm text-white focus:border-neutral-500 focus:outline-hidden"
             >
               {EXPORT_FORMATS.map((format) => (
                 <option key={format.value} value={format.value}>
@@ -197,9 +197,9 @@ export default function BatchResults({ results, stats, processingTime }: BatchRe
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   {result.success ? (
-                    <CheckCircle2 className="w-4 h-4 text-white flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                    <XCircle className="w-4 h-4 text-red-400 shrink-0" />
                   )}
                   
                   <div className="flex-1 min-w-0">
@@ -215,7 +215,7 @@ export default function BatchResults({ results, stats, processingTime }: BatchRe
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {result.success && result.data && (
                     <button
                       onClick={() => downloadSingle(result)}

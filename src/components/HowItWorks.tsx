@@ -51,7 +51,7 @@ export default function HowItWorks() {
         <div className="max-w-4xl mx-auto">
           <div className="relative">
             {/* Connecting line */}
-            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-neutral-600 via-neutral-700 to-neutral-800 hidden md:block" />
+            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-linear-to-b from-neutral-600 via-neutral-700 to-neutral-800 hidden md:block" />
 
             {/* Steps */}
             <div className="space-y-12 md:space-y-24">

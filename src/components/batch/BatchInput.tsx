@@ -101,7 +101,7 @@ export default function BatchInput({ onUrlsSubmit, disabled }: BatchInputProps) 
           }}
           placeholder="Enter URLs, one per line:&#10;docs.anthropic.com&#10;docs.stripe.com&#10;api.openai.com"
           disabled={disabled}
-          className="w-full h-48 p-4 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none font-mono text-sm resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full h-48 p-4 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-hidden font-mono text-sm resize-none disabled:opacity-50 disabled:cursor-not-allowed"
         />
         
         {inputValue && (
@@ -148,7 +148,7 @@ export default function BatchInput({ onUrlsSubmit, disabled }: BatchInputProps) 
       {errors.length > 0 && (
         <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
               {errors.map((error, index) => (
                 <p key={index} className="text-sm text-red-400">{error}</p>

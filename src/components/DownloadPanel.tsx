@@ -131,7 +131,7 @@ export default function DownloadPanel({ outputs, siteName }: DownloadPanelProps)
               id="format-select"
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-              className="flex-1 px-3 py-2 bg-black border border-neutral-700 rounded-lg text-white text-sm focus:border-neutral-500 focus:outline-none"
+              className="flex-1 px-3 py-2 bg-black border border-neutral-700 rounded-lg text-white text-sm focus:border-neutral-500 focus:outline-hidden"
             >
               {EXPORT_FORMATS.map((format) => (
                 <option key={format.value} value={format.value}>
@@ -283,7 +283,7 @@ function DownloadButton({
         )}
         <span className="text-white">{filename}</span>
         {highlight && (
-          <span className="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded">NEW</span>
+          <span className="text-xs px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded-sm">NEW</span>
         )}
       </div>
       <span className="text-sm text-neutral-500">{formatSize(size)}</span>

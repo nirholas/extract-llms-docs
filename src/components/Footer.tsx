@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Zap, Github, FileText, BookOpen, Layers, FolderOpen, Terminal, FileEdit } from 'lucide-react'
+import { Zap, FileText, BookOpen, Layers, FolderOpen, Terminal, FileEdit } from 'lucide-react'
+import GithubIcon from '@/components/GithubIcon'
 import Link from 'next/link'
 
 const FOOTER_LINKS = {
@@ -47,7 +48,7 @@ export default function Footer() {
                 className="w-10 h-10 rounded-lg bg-white/5 border border-neutral-800 flex items-center justify-center hover:border-neutral-600 hover:bg-white/10 transition-colors"
                 aria-label="GitHub"
               >
-                <Github className="w-5 h-5 text-neutral-400 hover:text-white" />
+                <GithubIcon className="w-5 h-5 text-neutral-400 hover:text-white" />
               </a>
               <a 
                 href="https://x.com/nichxbt" 

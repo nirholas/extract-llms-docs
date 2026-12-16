@@ -159,7 +159,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
               }}
               onKeyDown={handleKeyDown}
               placeholder="docs.example.com/getting-started"
-              className="w-full pl-10 pr-4 py-3 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors"
+              className="w-full pl-10 pr-4 py-3 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:border-white transition-colors"
             />
           </div>
           <button
@@ -191,7 +191,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
             exit={{ opacity: 0, y: -10 }}
             className="p-4 bg-red-900/20 border border-red-500/30 rounded-lg flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-red-300">{error}</p>
             </div>
@@ -233,7 +233,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
             {/* Stats Row */}
             <div className="flex flex-wrap gap-4 text-sm">
               {analysis.platform && (
-                <span className={`px-2 py-1 rounded text-xs font-medium ${platformColors[analysis.platform] || 'bg-neutral-500/20 text-neutral-300'}`}>
+                <span className={`px-2 py-1 rounded-sm text-xs font-medium ${platformColors[analysis.platform] || 'bg-neutral-500/20 text-neutral-300'}`}>
                   {analysis.platform}
                 </span>
               )}
@@ -257,7 +257,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
                   {analysis.prerequisites.map((prereq, index) => (
                     <span
                       key={index}
-                      className="px-2 py-1 text-xs bg-yellow-500/20 text-yellow-300 rounded"
+                      className="px-2 py-1 text-xs bg-yellow-500/20 text-yellow-300 rounded-sm"
                     >
                       {prereq}
                     </span>
@@ -283,7 +283,7 @@ export default function UrlTab({ onGenerated }: UrlTabProps) {
                           {cmd.packageManager}
                         </span>
                       )}
-                      <code className="px-2 py-0.5 bg-black rounded text-green-400 font-mono text-xs flex-1 overflow-x-auto">
+                      <code className="px-2 py-0.5 bg-black rounded-sm text-green-400 font-mono text-xs flex-1 overflow-x-auto">
                         {cmd.command}
                       </code>
                     </div>

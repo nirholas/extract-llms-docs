@@ -1,6 +1,128 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-primary: #000000;
+  --color-primary-foreground: #ffffff;
+  --color-muted: #737373;
+  --color-muted-foreground: #a3a3a3;
+  --color-border: #262626;
+  --color-border-light: #e5e5e5;
+  --color-card: #0a0a0a;
+  --color-card-light: #ffffff;
+  --color-cyber-green: #000000;
+  --color-cyber-blue: #404040;
+  --color-cyber-purple: #525252;
+  --color-cyber-pink: #737373;
+
+  --color-dark-600: #262626;
+  --color-dark-700: #171717;
+  --color-dark-800: #0a0a0a;
+  --color-dark-900: #000000;
+
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-glow: glow 2s ease-in-out infinite alternate;
+  --animate-scan: scan 2s linear infinite;
+  --animate-typing: typing 3.5s steps(40, end);
+  --animate-blink: blink 1s step-end infinite;
+  --animate-matrix: matrix 20s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-gradient: gradient 8s ease infinite;
+
+  --background-image-grid-pattern:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  --background-image-grid-pattern-light:
+    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+
+  @keyframes glow {
+    0% {
+      box-shadow:
+        0 0 5px #00ff88,
+        0 0 10px #00ff88,
+        0 0 15px #00ff88;
+    }
+    100% {
+      box-shadow:
+        0 0 10px #00d4ff,
+        0 0 20px #00d4ff,
+        0 0 30px #00d4ff;
+    }
+  }
+  @keyframes scan {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes typing {
+    0% {
+      width: 0;
+    }
+    100% {
+      width: 100%;
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      border-color: transparent;
+    }
+    50% {
+      border-color: #00ff88;
+    }
+  }
+  @keyframes matrix {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+  @keyframes gradient {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+}
+
+/* Defaults from Tailwind CSS 3 that version 4 changed and this site relies on. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: var(--color-gray-400);
+  }
+}
 
 /* ===== CSS Custom Properties ===== */
 :root {
@@ -175,47 +297,48 @@ html.light ::-webkit-scrollbar-thumb:hover {
 }
 
 /* ===== Glass Card Effect ===== */
-@layer utilities {
-  .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
+@utility glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 
-  html.light .glass {
+  html.light & {
     background: rgba(0, 0, 0, 0.02);
     border: 1px solid rgba(0, 0, 0, 0.08);
   }
+}
 
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
+@utility glass-strong {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
 
+@utility bg-grid {
   /* Grid Background */
-  .bg-grid {
-    background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
 
-  html.light .bg-grid {
-    background-image: 
+  html.light & {
+    background-image:
       linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
   }
+}
 
+@utility bg-dots {
   /* Dots Background */
-  .bg-dots {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
 
-  html.light .bg-dots {
+  html.light & {
     background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
   }
 }
@@ -431,42 +554,42 @@ html.light .section-divider {
 }
 
 /* ===== Mobile-First Utilities ===== */
-@layer utilities {
+@utility tap-target {
   /* Touch-friendly tap targets - minimum 44px */
-  .tap-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
+  min-height: 44px;
+  min-width: 44px;
+}
 
+@utility scrollbar-thin {
   /* Scrollbar thin variant for mobile */
-  .scrollbar-thin::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
     height: 4px;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background: #404040;
     border-radius: 2px;
   }
+}
 
+@utility scrollbar-hidden {
   /* Hide scrollbar but allow scroll */
-  .scrollbar-hidden {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .scrollbar-hidden::-webkit-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
     display: none;
   }
+}
 
+@utility safe-area-inset-bottom {
   /* Safe area padding for mobile devices */
-  .safe-area-inset-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0);
-  }
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
 
-  .safe-area-inset-top {
-    padding-top: env(safe-area-inset-top, 0);
-  }
+@utility safe-area-inset-top {
+  padding-top: env(safe-area-inset-top, 0);
 }
 
 /* ===== Mobile Breakpoint Adjustments ===== */

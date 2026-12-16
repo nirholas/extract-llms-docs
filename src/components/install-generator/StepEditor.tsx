@@ -138,7 +138,7 @@ export default function StepEditor({ steps, onChange }: StepEditorProps) {
                   value={step.title}
                   onChange={(e) => handleUpdateStep(step.id, { title: e.target.value })}
                   placeholder="Step title (e.g., Install the CLI)"
-                  className="flex-1 px-3 py-2 bg-transparent border-0 focus:outline-none text-white placeholder-neutral-500 font-medium"
+                  className="flex-1 px-3 py-2 bg-transparent border-0 focus:outline-hidden text-white placeholder-neutral-500 font-medium"
                 />
 
                 {/* Expand/Collapse */}
@@ -186,7 +186,7 @@ export default function StepEditor({ steps, onChange }: StepEditorProps) {
                           onChange={(e) => handleUpdateStep(step.id, { description: e.target.value })}
                           placeholder="Explain what this step does and why..."
                           rows={2}
-                          className="w-full px-3 py-2 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500 resize-none"
+                          className="w-full px-3 py-2 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500 resize-none"
                         />
                       </div>
 
@@ -207,12 +207,12 @@ export default function StepEditor({ steps, onChange }: StepEditorProps) {
                                   value={block.label || ''}
                                   onChange={(e) => handleUpdateCodeBlock(step.id, blockIndex, { label: e.target.value })}
                                   placeholder="Optional label (e.g., Using npm)"
-                                  className="flex-1 px-2 py-1 bg-transparent border-0 focus:outline-none text-sm text-neutral-300 placeholder-neutral-500"
+                                  className="flex-1 px-2 py-1 bg-transparent border-0 focus:outline-hidden text-sm text-neutral-300 placeholder-neutral-500"
                                 />
                                 <select
                                   value={block.language}
                                   onChange={(e) => handleUpdateCodeBlock(step.id, blockIndex, { language: e.target.value })}
-                                  className="px-2 py-1 bg-white/5 border border-neutral-600 rounded text-sm text-white focus:outline-none focus:border-white"
+                                  className="px-2 py-1 bg-white/5 border border-neutral-600 rounded-sm text-sm text-white focus:outline-hidden focus:border-white"
                                 >
                                   <option value="bash">bash</option>
                                   <option value="javascript">javascript</option>
@@ -237,7 +237,7 @@ export default function StepEditor({ steps, onChange }: StepEditorProps) {
                                 onChange={(e) => handleUpdateCodeBlock(step.id, blockIndex, { code: e.target.value })}
                                 placeholder="Enter command or code..."
                                 rows={3}
-                                className="w-full px-3 py-2 bg-neutral-900 border-0 focus:outline-none text-white font-mono text-sm resize-none"
+                                className="w-full px-3 py-2 bg-neutral-900 border-0 focus:outline-hidden text-white font-mono text-sm resize-none"
                               />
                             </div>
                           ))}

@@ -82,7 +82,7 @@ export default function TodoEditor({ items, onChange }: TodoEditorProps) {
               type="button"
               onClick={() => handleToggleCompleted(item.id)}
               className={`
-                w-5 h-5 rounded border-2 flex-shrink-0 flex items-center justify-center transition-colors
+                w-5 h-5 rounded border-2 shrink-0 flex items-center justify-center transition-colors
                 ${item.completed 
                   ? 'bg-white border-white' 
                   : 'border-neutral-600 hover:border-neutral-500'
@@ -102,7 +102,7 @@ export default function TodoEditor({ items, onChange }: TodoEditorProps) {
               value={item.text}
               onChange={(e) => handleUpdateItem(item.id, e.target.value)}
               placeholder="Enter TODO item..."
-              className="flex-1 px-3 py-2 bg-white/5 border border-neutral-700 rounded-lg focus:outline-none focus:border-white text-white placeholder-neutral-500"
+              className="flex-1 px-3 py-2 bg-white/5 border border-neutral-700 rounded-lg focus:outline-hidden focus:border-white text-white placeholder-neutral-500"
             />
 
             {/* Remove Button */}

@@ -73,7 +73,7 @@ export default function CodeBlock({
           )}
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-white/5 rounded-md hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-white/5 rounded-md hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/20"
             aria-label={copied ? 'Copied!' : 'Copy code'}
           >
             <motion.div
@@ -150,7 +150,7 @@ function detectLanguage(filename: string): string {
 // Inline code component for markdown rendering
 export function InlineCode({ children }: { children: React.ReactNode }) {
   return (
-    <code className="px-1.5 py-0.5 bg-neutral-800 rounded text-white font-mono text-sm">
+    <code className="px-1.5 py-0.5 bg-neutral-800 rounded-sm text-white font-mono text-sm">
       {children}
     </code>
   )

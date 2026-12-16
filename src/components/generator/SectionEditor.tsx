@@ -45,7 +45,7 @@ function SectionItem({ section, onUpdate, onDelete }: SectionItemProps) {
           value={section.title}
           onChange={(e) => onUpdate(section.id, { title: e.target.value })}
           placeholder="Section Title"
-          className="flex-1 bg-transparent border-none text-white font-medium focus:outline-none placeholder-neutral-500"
+          className="flex-1 bg-transparent border-none text-white font-medium focus:outline-hidden placeholder-neutral-500"
         />
         
         <button
@@ -84,7 +84,7 @@ function SectionItem({ section, onUpdate, onDelete }: SectionItemProps) {
             onChange={(e) => onUpdate(section.id, { content: e.target.value })}
             placeholder="Section content (supports markdown)..."
             rows={4}
-            className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-white placeholder-neutral-500 focus:border-neutral-600 focus:outline-none resize-none font-mono text-sm"
+            className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-white placeholder-neutral-500 focus:border-neutral-600 focus:outline-hidden resize-none font-mono text-sm"
           />
           <div className="flex justify-end mt-2">
             <span className="text-xs text-neutral-500">

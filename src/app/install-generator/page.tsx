@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ComponentType } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Terminal, Sparkles, ExternalLink, Github, Globe, FileEdit, Download, Copy, Check } from 'lucide-react'
+import { ArrowLeft, Terminal, Sparkles, ExternalLink, Globe, FileEdit, Download, Copy, Check } from 'lucide-react'
+import GithubIcon from '@/components/GithubIcon'
 import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -10,8 +11,8 @@ import { InstallMdWizard, GitHubTab, UrlTab, Preview } from '@/components/instal
 
 type TabType = 'github' | 'url' | 'manual'
 
-const tabs: { id: TabType; label: string; icon: typeof Github; description: string }[] = [
-  { id: 'github', label: 'From GitHub', icon: Github, description: 'Generate from any GitHub repository' },
+const tabs: { id: TabType; label: string; icon: ComponentType<{ className?: string }>; description: string }[] = [
+  { id: 'github', label: 'From GitHub', icon: GithubIcon, description: 'Generate from any GitHub repository' },
   { id: 'url', label: 'From URL', icon: Globe, description: 'Extract from documentation pages' },
   { id: 'manual', label: 'Manual', icon: FileEdit, description: 'Build your install.md from scratch' },
 ]
@@ -102,11 +103,11 @@ export default function InstallGeneratorPage() {
           className="mb-8 p-4 bg-white/5 border border-neutral-700 rounded-xl"
         >
           <div className="flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-white mt-0.5 flex-shrink-0" />
+            <Sparkles className="w-5 h-5 text-white mt-0.5 shrink-0" />
             <div>
               <h2 className="font-medium text-white mb-1">What is install.md?</h2>
               <p className="text-sm text-neutral-400 mb-3">
-                The <code className="px-1.5 py-0.5 bg-white/10 rounded text-white">install.md</code> standard 
+                The <code className="px-1.5 py-0.5 bg-white/10 rounded-sm text-white">install.md</code> standard 
                 provides LLM-executable installation instructions. Unlike traditional docs written for humans, 
                 install.md is designed for AI agents to autonomously install your software.
               </p>

@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Github, Loader2, AlertCircle, CheckCircle2, Package, Terminal, Star, GitBranch, ExternalLink } from 'lucide-react'
+import { Loader2, AlertCircle, CheckCircle2, Package, Terminal, Star, GitBranch, ExternalLink } from 'lucide-react'
+import GithubIcon from '@/components/GithubIcon'
 
 interface GitHubAnalysis {
   owner: string
@@ -120,7 +121,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
         </label>
         <div className="flex gap-3">
           <div className="flex-1 relative">
-            <Github className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
+            <GithubIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
             <input
               id="github-url"
               type="text"
@@ -132,7 +133,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
               }}
               onKeyDown={handleKeyDown}
               placeholder="github.com/owner/repo or owner/repo"
-              className="w-full pl-10 pr-4 py-3 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors"
+              className="w-full pl-10 pr-4 py-3 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:border-white transition-colors"
             />
           </div>
           <button
@@ -177,7 +178,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
                 value={githubToken}
                 onChange={(e) => setGithubToken(e.target.value)}
                 placeholder="ghp_xxxxxxxxxxxx"
-                className="w-full px-4 py-2 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors text-sm"
+                className="w-full px-4 py-2 bg-black border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:border-white transition-colors text-sm"
               />
               <p className="mt-1 text-xs text-neutral-500">
                 Token is sent securely and not stored. Needed for private repos or to avoid rate limits.
@@ -196,7 +197,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
             exit={{ opacity: 0, y: -10 }}
             className="p-4 bg-red-900/20 border border-red-500/30 rounded-lg flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-red-300">{error}</p>
             </div>
@@ -273,7 +274,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
                 {analysis.topics.slice(0, 8).map((topic) => (
                   <span
                     key={topic}
-                    className="px-2 py-1 text-xs bg-blue-500/20 text-blue-300 rounded"
+                    className="px-2 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-sm"
                   >
                     {topic}
                   </span>
@@ -294,7 +295,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
                       className="flex items-center gap-2 text-sm"
                     >
                       <span className="text-neutral-500">{method.method}:</span>
-                      <code className="px-2 py-0.5 bg-black rounded text-green-400 font-mono text-xs">
+                      <code className="px-2 py-0.5 bg-black rounded-sm text-green-400 font-mono text-xs">
                         {method.command}
                       </code>
                     </div>
@@ -328,7 +329,7 @@ export default function GitHubTab({ onGenerated }: GitHubTabProps) {
       {/* Instructions when no analysis */}
       {!analysis && !error && !isAnalyzing && (
         <div className="text-center py-8 text-neutral-500">
-          <Github className="w-12 h-12 mx-auto mb-4 opacity-50" />
+          <GithubIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
           <p className="text-sm">
             Enter a GitHub repository URL to analyze and generate install.md
           </p>

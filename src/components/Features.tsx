@@ -71,7 +71,7 @@ export default function Features() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
-            className="group rounded-xl border border-neutral-800 p-6 bg-neutral-900/50 backdrop-blur-sm hover:border-neutral-700 transition-all card-lift"
+            className="group rounded-xl border border-neutral-800 p-6 bg-neutral-900/50 backdrop-blur-xs hover:border-neutral-700 transition-all card-lift"
           >
             <div className="w-12 h-12 rounded-xl bg-white/5 border border-neutral-800 flex items-center justify-center mb-4 group-hover:border-neutral-600 transition-colors">
               <feature.icon className="w-6 h-6 text-white" />

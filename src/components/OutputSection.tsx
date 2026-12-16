@@ -149,7 +149,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
       <div className="rounded-xl md:rounded-2xl border border-neutral-800 p-4 md:p-8 bg-neutral-900/50 backdrop-blur-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3 md:gap-4">
-            <div className="relative flex-shrink-0">
+            <div className="relative shrink-0">
               <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-white flex items-center justify-center">
                 <Check className="w-6 h-6 md:w-8 md:h-8 text-black" />
               </div>
@@ -164,7 +164,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
           </div>
           <button
             onClick={onReset}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 md:py-2 text-sm bg-white/5 border border-neutral-700 rounded-lg hover:border-neutral-600 transition-colors min-h-[44px] w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-white/20"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 md:py-2 text-sm bg-white/5 border border-neutral-700 rounded-lg hover:border-neutral-600 transition-colors min-h-[44px] w-full sm:w-auto focus:outline-hidden focus:ring-2 focus:ring-white/20"
             aria-label="Extract another URL"
           >
             <RefreshCw className="w-4 h-4" />
@@ -210,7 +210,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
               href={result.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs md:text-sm font-mono text-white hover:underline truncate block focus:outline-none focus:ring-2 focus:ring-white/20 rounded"
+              className="text-xs md:text-sm font-mono text-white hover:underline truncate block focus:outline-hidden focus:ring-2 focus:ring-white/20 rounded-sm"
             >
               {result.sourceUrl.split('/').pop()}
             </a>
@@ -237,7 +237,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/10 rounded-lg text-xs text-neutral-300 hover:bg-white/20 transition-colors"
               >
                 <span className="truncate max-w-[120px]">Main</span>
-                <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                <ExternalLink className="w-3 h-3 shrink-0" />
               </a>
               {result.linkedSources.map((source, i) => (
                 <a
@@ -249,7 +249,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                   title={source.description || source.name}
                 >
                   <span className="truncate max-w-[120px]">{source.name}</span>
-                  <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                  <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
               ))}
             </div>
@@ -275,7 +275,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
               aria-controls={`tabpanel-${tab.id}`}
               id={`tab-${tab.id}`}
               tabIndex={activeTab === tab.id ? 0 : -1}
-              className={`flex items-center justify-center sm:justify-start gap-2 px-4 md:px-6 py-3 md:py-4 text-sm font-medium transition-colors min-h-[48px] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white/20 ${
+              className={`flex items-center justify-center sm:justify-start gap-2 px-4 md:px-6 py-3 md:py-4 text-sm font-medium transition-colors min-h-[48px] focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white/20 ${
                 activeTab === tab.id
                   ? 'text-white border-b-2 sm:border-b-2 border-white bg-white/5'
                   : 'text-neutral-400 hover:text-white border-b sm:border-b-0 border-neutral-800 sm:border-none'
@@ -306,11 +306,11 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                 <div className="grid md:grid-cols-2 gap-3 md:gap-4 mb-4 md:mb-6">
                   <button
                     onClick={() => handleDownloadFile(result.fullDocument)}
-                    className="flex items-center justify-between p-3 md:p-4 bg-white/5 border border-neutral-700 rounded-xl hover:border-neutral-500 transition-all group min-h-[64px] focus:outline-none focus:ring-2 focus:ring-white/20"
+                    className="flex items-center justify-between p-3 md:p-4 bg-white/5 border border-neutral-700 rounded-xl hover:border-neutral-500 transition-all group min-h-[64px] focus:outline-hidden focus:ring-2 focus:ring-white/20"
                     aria-label={`Download ${result.fullDocument.filename}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-white" />
                       </div>
                       <div className="text-left min-w-0">
@@ -318,16 +318,16 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                         <div className="text-[10px] md:text-xs text-neutral-400">Complete - {result.fullDocument.tokens.toLocaleString()} tokens</div>
                       </div>
                     </div>
-                    <Download className="w-5 h-5 text-white group-hover:scale-110 transition-transform flex-shrink-0" />
+                    <Download className="w-5 h-5 text-white group-hover:scale-110 transition-transform shrink-0" />
                   </button>
 
                   <button
                     onClick={() => handleDownloadFile(result.agentGuide)}
-                    className="flex items-center justify-between p-3 md:p-4 bg-white/5 border border-neutral-700 rounded-xl hover:border-neutral-500 transition-all group min-h-[64px] focus:outline-none focus:ring-2 focus:ring-white/20"
+                    className="flex items-center justify-between p-3 md:p-4 bg-white/5 border border-neutral-700 rounded-xl hover:border-neutral-500 transition-all group min-h-[64px] focus:outline-hidden focus:ring-2 focus:ring-white/20"
                     aria-label={`Download ${result.agentGuide.filename}`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-white" />
                       </div>
                       <div className="text-left min-w-0">
@@ -335,7 +335,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                         <div className="text-[10px] md:text-xs text-neutral-400">AI guide - {result.agentGuide.tokens.toLocaleString()} tokens</div>
                       </div>
                     </div>
-                    <Download className="w-5 h-5 text-white group-hover:scale-110 transition-transform flex-shrink-0" />
+                    <Download className="w-5 h-5 text-white group-hover:scale-110 transition-transform shrink-0" />
                   </button>
                 </div>
 
@@ -350,19 +350,19 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                           className="flex items-center justify-between p-2.5 md:p-3 bg-black/50 border border-neutral-800 rounded-lg hover:border-neutral-700 transition-all group"
                         >
                           <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
-                            <FileText className="w-4 h-4 text-neutral-500 flex-shrink-0" />
+                            <FileText className="w-4 h-4 text-neutral-500 shrink-0" />
                             <div className="flex-1 min-w-0">
                               <div className="font-mono text-xs md:text-sm text-white truncate">{doc.filename}</div>
                               <div className="text-[10px] md:text-xs text-neutral-500 truncate">{doc.title}</div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+                          <div className="flex items-center gap-2 md:gap-3 shrink-0">
                             <span className="text-[10px] md:text-xs text-neutral-500 font-mono hidden sm:inline">
                               {doc.tokens.toLocaleString()} tokens
                             </span>
                             <button
                               onClick={() => handleDownloadFile(doc)}
-                              className="p-2 hover:bg-white/10 rounded-lg transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white/20"
+                              className="p-2 hover:bg-white/10 rounded-lg transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center focus:outline-hidden focus:ring-2 focus:ring-white/20"
                               aria-label={`Download ${doc.filename}`}
                             >
                               <Download className="w-4 h-4 text-neutral-400 group-hover:text-white transition-colors" />
@@ -396,7 +396,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                     <select
                       value={allDocuments.findIndex(d => d.filename === selectedDocument.filename)}
                       onChange={(e) => setSelectedDocument(allDocuments[parseInt(e.target.value)])}
-                      className="w-full appearance-none px-3 py-2.5 pr-10 bg-black border border-neutral-700 rounded-lg text-sm text-white focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/20 min-h-[44px]"
+                      className="w-full appearance-none px-3 py-2.5 pr-10 bg-black border border-neutral-700 rounded-lg text-sm text-white focus:border-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-white/20 min-h-[44px]"
                       aria-label="Select document to preview"
                     >
                       {allDocuments.map((doc, index) => (
@@ -414,7 +414,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                     {toc.length > 0 && (
                       <button
                         onClick={() => setShowTOC(!showTOC)}
-                        className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-white/20 ${
+                        className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-colors min-h-[40px] focus:outline-hidden focus:ring-2 focus:ring-white/20 ${
                           showTOC ? 'bg-white/10 text-white' : 'bg-white/5 text-neutral-400 hover:text-white'
                         }`}
                         aria-expanded={showTOC}
@@ -428,7 +428,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                     {/* Line numbers toggle */}
                     <button
                       onClick={() => setShowLineNumbers(!showLineNumbers)}
-                      className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-white/20 ${
+                      className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg transition-colors min-h-[40px] focus:outline-hidden focus:ring-2 focus:ring-white/20 ${
                         showLineNumbers ? 'bg-white/10 text-white' : 'bg-white/5 text-neutral-400 hover:text-white'
                       }`}
                       aria-pressed={showLineNumbers}
@@ -440,7 +440,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                     {/* Copy button */}
                     <button
                       onClick={() => handleCopy(selectedDocument.content, 'preview')}
-                      className="flex items-center gap-1.5 px-3 py-2 text-xs bg-white/5 rounded-lg hover:bg-white/10 transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-white/20"
+                      className="flex items-center gap-1.5 px-3 py-2 text-xs bg-white/5 rounded-lg hover:bg-white/10 transition-colors min-h-[40px] focus:outline-hidden focus:ring-2 focus:ring-white/20"
                       aria-label={copied === 'preview' ? 'Copied to clipboard' : 'Copy to clipboard'}
                     >
                       {copied === 'preview' ? (
@@ -463,7 +463,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: 'auto' }}
                         exit={{ opacity: 0, width: 0 }}
-                        className="hidden md:block flex-shrink-0 overflow-hidden"
+                        className="hidden md:block shrink-0 overflow-hidden"
                       >
                         <div className="w-48 p-3 bg-black/50 rounded-xl border border-neutral-800 sticky top-4">
                           <h4 className="text-xs font-medium text-neutral-400 mb-2 uppercase tracking-wider">
@@ -474,12 +474,12 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                               <button
                                 key={item.id}
                                 onClick={() => scrollToSection(item.id)}
-                                className={`block w-full text-left text-xs text-neutral-400 hover:text-white transition-colors py-1 truncate focus:outline-none focus:text-white ${
+                                className={`block w-full text-left text-xs text-neutral-400 hover:text-white transition-colors py-1 truncate focus:outline-hidden focus:text-white ${
                                   item.level === 2 ? 'pl-3' : item.level === 3 ? 'pl-6' : ''
                                 }`}
                               >
                                 <span className="flex items-center gap-1">
-                                  <ChevronRight className="w-3 h-3 flex-shrink-0" />
+                                  <ChevronRight className="w-3 h-3 shrink-0" />
                                   <span className="truncate">{item.title}</span>
                                 </span>
                               </button>
@@ -537,7 +537,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                     id="export-format"
                     value={exportFormat}
                     onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-                    className="px-4 py-2 bg-black border border-neutral-700 rounded-lg text-white text-sm focus:border-neutral-500 focus:outline-none min-w-[160px]"
+                    className="px-4 py-2 bg-black border border-neutral-700 rounded-lg text-white text-sm focus:border-neutral-500 focus:outline-hidden min-w-[160px]"
                   >
                     {EXPORT_FORMATS.map((format) => (
                       <option key={format.value} value={format.value}>
@@ -558,7 +558,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                   <button
                     onClick={handleDownloadZip}
                     disabled={isDownloadingZip}
-                    className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 md:px-8 py-3.5 md:py-4 bg-white text-black font-semibold rounded-xl hover:bg-neutral-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed min-h-[52px] focus:outline-none focus:ring-2 focus:ring-white/50"
+                    className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 md:px-8 py-3.5 md:py-4 bg-white text-black font-semibold rounded-xl hover:bg-neutral-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed min-h-[52px] focus:outline-hidden focus:ring-2 focus:ring-white/50"
                     aria-busy={isDownloadingZip}
                   >
                     {isDownloadingZip ? (
@@ -590,7 +590,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                 <div className="grid sm:grid-cols-2 gap-3 pt-4 border-t border-neutral-800">
                   <button
                     onClick={() => handleDownloadFile(result.fullDocument)}
-                    className="flex items-center justify-between p-3 bg-black/50 border border-neutral-800 rounded-lg hover:border-neutral-600 transition-all min-h-[48px] focus:outline-none focus:ring-2 focus:ring-white/20"
+                    className="flex items-center justify-between p-3 bg-black/50 border border-neutral-800 rounded-lg hover:border-neutral-600 transition-all min-h-[48px] focus:outline-hidden focus:ring-2 focus:ring-white/20"
                     aria-label="Download full documentation"
                   >
                     <div className="flex items-center gap-2">
@@ -601,7 +601,7 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
                   </button>
                   <button
                     onClick={() => handleDownloadFile(result.agentGuide)}
-                    className="flex items-center justify-between p-3 bg-black/50 border border-neutral-800 rounded-lg hover:border-neutral-600 transition-all min-h-[48px] focus:outline-none focus:ring-2 focus:ring-white/20"
+                    className="flex items-center justify-between p-3 bg-black/50 border border-neutral-800 rounded-lg hover:border-neutral-600 transition-all min-h-[48px] focus:outline-hidden focus:ring-2 focus:ring-white/20"
                     aria-label="Download agent guide"
                   >
                     <div className="flex items-center gap-2">
@@ -625,12 +625,12 @@ export default function OutputSection({ result, onReset }: OutputSectionProps) {
         className="p-3 md:p-4 bg-white/5 border border-neutral-700 rounded-xl"
       >
         <div className="flex items-start gap-3">
-          <Lightbulb className="w-5 h-5 text-white mt-0.5 flex-shrink-0" />
+          <Lightbulb className="w-5 h-5 text-white mt-0.5 shrink-0" />
           <div>
             <h4 className="font-medium text-white text-sm md:text-base">Pro tip</h4>
             <p className="text-xs md:text-sm text-neutral-400 mt-1">
               You can usually access this content directly by adding{' '}
-              <code className="px-1.5 py-0.5 bg-neutral-800 rounded text-white font-mono text-[10px] md:text-xs">
+              <code className="px-1.5 py-0.5 bg-neutral-800 rounded-sm text-white font-mono text-[10px] md:text-xs">
                 /llms-full.txt
               </code>{' '}
               to the end of most documentation URLs.

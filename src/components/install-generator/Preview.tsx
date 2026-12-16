@@ -131,7 +131,7 @@ export default function Preview({ content }: PreviewProps) {
             </ReactMarkdown>
           </div>
         ) : (
-          <pre className="text-sm text-neutral-300 font-mono whitespace-pre-wrap break-words">
+          <pre className="text-sm text-neutral-300 font-mono whitespace-pre-wrap wrap-break-word">
             {content}
           </pre>
         )}

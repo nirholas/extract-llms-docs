@@ -274,7 +274,7 @@ export default function HealthDashboard() {
                                 <img
                                   src={`https://www.google.com/s2/favicons?domain=${new URL(result.url).hostname}&sz=32`}
                                   alt=""
-                                  className="w-5 h-5 rounded"
+                                  className="w-5 h-5 rounded-sm"
                                 />
                                 <div>
                                   <div className="font-medium text-white">{result.name}</div>

@@ -152,7 +152,7 @@ export default function GeneratorWizard({ onComplete }: GeneratorWizardProps) {
                       value={data.siteName}
                       onChange={(e) => setData(prev => ({ ...prev, siteName: e.target.value }))}
                       placeholder="My Documentation"
-                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none"
+                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-hidden"
                       required
                     />
                   </div>
@@ -167,7 +167,7 @@ export default function GeneratorWizard({ onComplete }: GeneratorWizardProps) {
                       onChange={(e) => setData(prev => ({ ...prev, description: e.target.value }))}
                       placeholder="Brief description of your documentation..."
                       rows={3}
-                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none resize-none"
+                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-hidden resize-none"
                     />
                   </div>
                   
@@ -181,7 +181,7 @@ export default function GeneratorWizard({ onComplete }: GeneratorWizardProps) {
                       value={data.url}
                       onChange={(e) => setData(prev => ({ ...prev, url: e.target.value }))}
                       placeholder="https://docs.example.com"
-                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none"
+                      className="w-full px-4 py-3 bg-black border border-neutral-700 rounded-xl text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-hidden"
                     />
                   </div>
                 </div>

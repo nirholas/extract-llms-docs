@@ -220,7 +220,7 @@ export default function DirectoryPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="appearance-none px-4 py-3 pr-10 bg-neutral-900 text-neutral-300 border border-neutral-800 rounded-xl hover:bg-neutral-800 hover:text-white transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className="appearance-none px-4 py-3 pr-10 bg-neutral-900 text-neutral-300 border border-neutral-800 rounded-xl hover:bg-neutral-800 hover:text-white transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white/20"
                 >
                   <option value="name-asc">Name (A-Z)</option>
                   <option value="name-desc">Name (Z-A)</option>
@@ -390,7 +390,7 @@ function SuggestSiteModal({ onClose }: SuggestSiteModalProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
@@ -438,7 +438,7 @@ function SuggestSiteModal({ onClose }: SuggestSiteModalProps) {
                   onChange={(e) => handleUrlChange(e.target.value)}
                   placeholder="https://docs.example.com"
                   required
-                  className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-neutral-600"
+                  className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-white/20 focus:border-neutral-600"
                 />
                 {status === 'verifying' && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -492,7 +492,7 @@ function SuggestSiteModal({ onClose }: SuggestSiteModalProps) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Example Docs"
                 required
-                className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-neutral-600"
+                className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-white/20 focus:border-neutral-600"
               />
             </div>
 
@@ -506,13 +506,13 @@ function SuggestSiteModal({ onClose }: SuggestSiteModalProps) {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="A brief description of the site..."
                 rows={3}
-                className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-neutral-600 resize-none"
+                className="w-full px-4 py-2.5 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-white/20 focus:border-neutral-600 resize-none"
               />
             </div>
 
             {(status === 'error' || (errorMessage && status === 'idle')) && (
               <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
             )}

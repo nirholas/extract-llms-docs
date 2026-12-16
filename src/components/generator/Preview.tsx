@@ -142,9 +142,9 @@ export default function Preview({ data }: PreviewProps) {
       <div className="p-4 bg-white/5 border border-neutral-700 rounded-xl">
         <h4 className="text-sm font-medium text-white mb-2">How to use your llms.txt</h4>
         <ul className="text-xs text-neutral-400 space-y-1">
-          <li>1. Download the file and rename it to <code className="px-1 py-0.5 bg-neutral-800 rounded">llms.txt</code></li>
-          <li>2. Place it in the root of your website (e.g., <code className="px-1 py-0.5 bg-neutral-800 rounded">example.com/llms.txt</code>)</li>
-          <li>3. For full documentation, also create <code className="px-1 py-0.5 bg-neutral-800 rounded">llms-full.txt</code></li>
+          <li>1. Download the file and rename it to <code className="px-1 py-0.5 bg-neutral-800 rounded-sm">llms.txt</code></li>
+          <li>2. Place it in the root of your website (e.g., <code className="px-1 py-0.5 bg-neutral-800 rounded-sm">example.com/llms.txt</code>)</li>
+          <li>3. For full documentation, also create <code className="px-1 py-0.5 bg-neutral-800 rounded-sm">llms-full.txt</code></li>
           <li>4. AI agents can now discover and read your documentation</li>
         </ul>
       </div>

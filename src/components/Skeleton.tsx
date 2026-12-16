@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 function SkeletonPulse({ className }: { className?: string }) {
   return (
     <motion.div
-      className={`bg-neutral-800 rounded ${className}`}
+      className={`bg-neutral-800 rounded-sm ${className}`}
       animate={{
         opacity: [0.5, 0.8, 0.5],
       }}
@@ -24,7 +24,7 @@ export function DocumentItemSkeleton() {
   return (
     <div className="flex items-center justify-between p-3 bg-black/50 border border-neutral-800 rounded-lg">
       <div className="flex items-center gap-3 flex-1">
-        <SkeletonPulse className="w-4 h-4 rounded" />
+        <SkeletonPulse className="w-4 h-4 rounded-sm" />
         <div className="flex-1 space-y-2">
           <SkeletonPulse className="h-4 w-3/4" />
           <SkeletonPulse className="h-3 w-1/2" />
@@ -86,7 +86,7 @@ export function StatsCardSkeleton() {
   return (
     <div className="p-4 bg-black/50 rounded-xl border border-neutral-800">
       <div className="flex items-center gap-2 mb-2">
-        <SkeletonPulse className="w-4 h-4 rounded" />
+        <SkeletonPulse className="w-4 h-4 rounded-sm" />
         <SkeletonPulse className="h-3 w-20" />
       </div>
       <SkeletonPulse className="h-8 w-16" />

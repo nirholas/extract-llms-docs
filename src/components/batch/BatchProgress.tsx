@@ -95,7 +95,7 @@ export default function BatchProgress({ items, currentIndex, startTime }: BatchP
             }`}
           >
             {/* Status Icon */}
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               {item.status === 'pending' && (
                 <div className="w-5 h-5 rounded-full border-2 border-neutral-600" />
               )}
@@ -119,7 +119,7 @@ export default function BatchProgress({ items, currentIndex, startTime }: BatchP
             </div>
 
             {/* Index */}
-            <div className="flex-shrink-0 text-xs text-neutral-500 font-mono">
+            <div className="shrink-0 text-xs text-neutral-500 font-mono">
               #{index + 1}
             </div>
           </motion.div>

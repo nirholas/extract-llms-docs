@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Zap, Github, FolderOpen, Menu, X, Layers, FileEdit, Terminal, BookOpen } from 'lucide-react'
+import { Zap, FolderOpen, Menu, X, Layers, FileEdit, Terminal, BookOpen } from 'lucide-react'
+import GithubIcon from '@/components/GithubIcon'
 import Link from 'next/link'
 
 const NAV_ITEMS = [
@@ -55,7 +56,7 @@ export default function Header() {
           {/* Logo */}
           <Link 
             href="/" 
-            className="flex items-center gap-2 md:gap-3 group focus:outline-none focus:ring-2 focus:ring-white/20 rounded-lg p-1 -ml-1"
+            className="flex items-center gap-2 md:gap-3 group focus:outline-hidden focus:ring-2 focus:ring-white/20 rounded-lg p-1 -ml-1"
             aria-label="llm.energy home"
           >
             <div className="relative">
@@ -74,7 +75,7 @@ export default function Header() {
               <Link 
                 key={item.href}
                 href={item.href} 
-                className="flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/20 rounded px-2 py-1 -mx-2 -my-1"
+                className="flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/20 rounded-sm px-2 py-1 -mx-2 -my-1"
               >
                 {item.icon && <item.icon className="w-4 h-4" />}
                 {item.label}
@@ -88,15 +89,15 @@ export default function Header() {
               href="https://github.com/nirholas/extract-llms-docs"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-neutral-400 hover:text-white bg-transparent border border-neutral-700 rounded-lg hover:border-neutral-600 hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-neutral-400 hover:text-white bg-transparent border border-neutral-700 rounded-lg hover:border-neutral-600 hover:bg-white/5 transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/20"
               aria-label="View on GitHub"
             >
-              <Github className="w-4 h-4" />
+              <GithubIcon className="w-4 h-4" />
               <span>GitHub</span>
             </a>
             <Link
               href="/"
-              className="px-4 py-2 text-sm font-medium bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+              className="px-4 py-2 text-sm font-medium bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/50"
             >
               Get started
             </Link>
@@ -105,7 +106,7 @@ export default function Header() {
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex items-center justify-center w-11 h-11 -mr-2 text-neutral-400 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-white/20 rounded-lg"
+            className="md:hidden flex items-center justify-center w-11 h-11 -mr-2 text-neutral-400 hover:text-white transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/20 rounded-lg"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
@@ -129,7 +130,7 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 top-16 bg-black/60 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 top-16 bg-black/60 backdrop-blur-xs md:hidden"
               onClick={handleOverlayClick}
               aria-hidden="true"
             />
@@ -150,7 +151,7 @@ export default function Header() {
                       <Link
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 text-base text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white/20"
+                        className="flex items-center gap-3 px-4 py-3 text-base text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white/20"
                       >
                         {item.icon && <item.icon className="w-5 h-5" />}
                         {item.label}
@@ -163,9 +164,9 @@ export default function Header() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-4 py-3 text-base text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white/20"
+                      className="flex items-center gap-3 px-4 py-3 text-base text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white/20"
                     >
-                      <Github className="w-5 h-5" />
+                      <GithubIcon className="w-5 h-5" />
                       <span>GitHub</span>
                     </a>
                   </li>
@@ -173,7 +174,7 @@ export default function Header() {
                     <Link
                       href="/"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block w-full text-center px-4 py-3 text-base font-medium bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                      className="block w-full text-center px-4 py-3 text-base font-medium bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/50"
                     >
                       Get started
                     </Link>

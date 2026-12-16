@@ -153,7 +153,7 @@ export default function ExtractionProcess() {
                       : 'bg-neutral-900/50 border-neutral-800'
                   }`}
                 >
-                  <div className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 ${
+                  <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 ${
                     isComplete
                       ? 'bg-white text-black'
                       : isCurrent
